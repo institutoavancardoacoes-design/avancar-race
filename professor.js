@@ -261,11 +261,16 @@ const modoSelecionado = document.querySelector(
   'input[name="modoJogo"]:checked'
 )?.value || "classico";
 
-// Criar a sala com o modo selecionado
+// Identificar o cenário escolhido pelo professor
+const cenarioSelecionado =
+  el("raceScenario").value || "classico";
+
+// Criar a sala com o modo e cenário selecionados
 const { data, error } =
   await db.rpc("criar_sala", {
     p_texto: texto,
-    p_modo_jogo: modoSelecionado
+    p_modo_jogo: modoSelecionado,
+    p_cenario: cenarioSelecionado
   });
 
       if (error) throw error;
@@ -470,7 +475,7 @@ async function carregarSala() {
     if (salaAtual !== idConsultado) return;
 
     const participantes = jogadores || [];
-
+atualizarTelaCorrida(sala, participantes);
     el("roomCode").textContent =
       sala.codigo;
 
@@ -585,6 +590,232 @@ el("roomStatus").textContent =
 // RANKING
 // ==========================================
 
+// ==========================================
+// PISTA AO VIVO DO PROFESSOR
+// ==========================================
+
+// ==========================================
+// CONTROLE DA TELA DE CORRIDA
+// ==========================================
+let corridaVisualizadaId = null;
+function atualizarTelaCorrida(sala, jogadores) {
+
+  const painel = el("liveRacePanel");
+
+  const corridaAtiva =
+    sala.status === "contagem" ||
+    sala.status === "correndo" ||
+    sala.status === "finalizada";
+
+  if (
+  !corridaAtiva ||
+  (
+    sala.status === "finalizada" &&
+    corridaVisualizadaId === sala.id
+  )
+) {
+
+  document.body.classList.remove("live-race-active");
+
+  painel.classList.add("hidden");
+
+  return;
+
+}
+
+const primeiraExibicao =
+  painel.classList.contains("hidden");
+
+  document.body.classList.add("live-race-active");
+
+  painel.classList.remove("hidden");
+
+  const modos = {
+    classico: "🟢 MODO CLÁSSICO",
+    competicao: "🔥 MODO COMPETIÇÃO",
+    profissional: "💥 MODO PROFISSIONAL"
+  };
+
+  const status = {
+    contagem: "🚦 PREPAREM-SE!",
+    correndo: "🏁 CORRIDA EM ANDAMENTO",
+    finalizada: "🏆 CORRIDA FINALIZADA"
+  };
+
+  el("liveRaceMode").textContent =
+    modos[sala.modo_jogo] || "MODO CLÁSSICO";
+
+  el("liveRaceStatus").textContent =
+    status[sala.status];
+
+  atualizarPistaProfessor(jogadores);
+
+  atualizarRankingProfessor(jogadores);
+
+  el("backToDashboardBtn").classList.toggle(
+    "hidden",
+    sala.status !== "finalizada"
+  );
+
+  if (primeiraExibicao) {
+
+    window.scrollTo(0, 0);
+
+  }
+
+}
+function atualizarPistaProfessor(jogadores) {
+
+  const pista = el("liveRaceTrack");
+
+  if (!pista) return;
+
+  const idsAtivos = new Set(
+    jogadores.map(jogador => String(jogador.id))
+  );
+
+  // Remover jogadores desconectados
+
+  Array.from(pista.children).forEach(lane => {
+
+    if (!idsAtivos.has(lane.dataset.playerId)) {
+      lane.remove();
+    }
+
+  });
+
+  jogadores.forEach(jogador => {
+
+    const id = String(jogador.id);
+
+    let lane = el(`live-lane-${id}`);
+
+    // Criar pista individual
+
+    if (!lane) {
+
+      lane = document.createElement("div");
+
+      lane.id = `live-lane-${id}`;
+      lane.dataset.playerId = id;
+      lane.className = "live-race-lane";
+
+      lane.innerHTML = `
+        <div class="live-race-name"></div>
+
+        <div class="live-race-path">
+
+          <div class="live-race-runner"></div>
+
+          <div class="live-race-finish"></div>
+
+        </div>
+
+        <div class="live-race-progress"></div>
+      `;
+
+      pista.appendChild(lane);
+
+    }
+
+    const progresso = Math.max(
+      0,
+      Math.min(100, Number(jogador.progresso) || 0)
+    );
+
+    lane.querySelector(
+      ".live-race-name"
+    ).textContent = jogador.nome;
+
+    const runner = lane.querySelector(
+      ".live-race-runner"
+    );
+
+    runner.textContent =
+      animaisEmoji[jogador.animal] || "🏃";
+
+    runner.style.left =
+      `calc(${progresso}% - ${progresso * 0.45}px)`;
+
+    lane.querySelector(
+      ".live-race-progress"
+    ).textContent = `${Math.round(progresso)}%`;
+
+  });
+
+}
+
+// ==========================================
+// RANKING AO VIVO DO PROFESSOR
+// ==========================================
+
+function atualizarRankingProfessor(jogadores) {
+
+  const lista = el("liveRaceRanking");
+
+  if (!lista) return;
+
+  const ranking = [...jogadores].sort((a, b) => {
+
+    if (Boolean(a.finalizou) !== Boolean(b.finalizou)) {
+
+      return a.finalizou ? -1 : 1;
+
+    }
+
+    if (a.finalizou && b.finalizou) {
+
+      return Number(a.tempo_final) -
+             Number(b.tempo_final);
+
+    }
+
+    return Number(b.progresso || 0) -
+           Number(a.progresso || 0);
+
+  });
+
+  lista.replaceChildren();
+
+  ranking.forEach((jogador, index) => {
+
+    const linha = document.createElement("div");
+
+    linha.className = "live-ranking-row";
+
+    const medalha =
+      ["🥇", "🥈", "🥉"][index] ||
+      `${index + 1}º`;
+
+    const dados = [
+
+      medalha,
+
+      `${animaisEmoji[jogador.animal] || "🏃"} ${jogador.nome}`,
+
+      `${Math.round(Number(jogador.progresso) || 0)}%`,
+
+      `${Math.round(Number(jogador.velocidade) || 0)} PPM`,
+
+      `${Math.round(Number(jogador.precisao) || 0)}%`
+
+    ];
+
+    dados.forEach(valor => {
+
+      const campo = document.createElement("span");
+
+      campo.textContent = valor;
+
+      linha.appendChild(campo);
+
+    });
+
+    lista.appendChild(linha);
+
+  });
+
+}
 function mostrarRanking(jogadores) {
 
   const ranking = [...jogadores].sort(
@@ -879,7 +1110,75 @@ async function iniciarPainel() {
     mostrarLogin();
   }
 }
+// ==========================================
+// TELA CHEIA DA CORRIDA
+// ==========================================
 
+el("fullscreenRaceBtn").addEventListener(
+  "click",
+  async () => {
+
+    try {
+
+      if (!document.fullscreenElement) {
+
+        await document.documentElement.requestFullscreen();
+
+      } else {
+
+        await document.exitFullscreen();
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        "Erro ao ativar tela cheia:",
+        error
+      );
+
+    }
+
+  }
+);
+
+document.addEventListener("fullscreenchange", () => {
+
+  el("fullscreenRaceBtn").textContent =
+    document.fullscreenElement
+      ? "⛶ SAIR DA TELA CHEIA"
+      : "⛶ TELA CHEIA";
+
+});
+
+// ==========================================
+// RETORNAR AO PAINEL
+// ==========================================
+
+el("backToDashboardBtn").addEventListener(
+  "click",
+  async () => {
+
+    corridaVisualizadaId = salaAtual;
+
+    document.body.classList.remove(
+      "live-race-active"
+    );
+
+    el("liveRacePanel").classList.add("hidden");
+
+    if (document.fullscreenElement) {
+
+      await document.exitFullscreen().catch(
+        console.error
+      );
+
+    }
+
+    window.scrollTo(0, 0);
+
+  }
+);
 iniciarPainel();
 
 console.log(

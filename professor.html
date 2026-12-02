@@ -298,6 +298,220 @@
 .teacher-card .professional-mode input {
   accent-color: #dc2626;
 }
+/* ==========================================
+   TELA DE CORRIDA DO PROFESSOR
+========================================== */
+
+body.live-race-active .header,
+body.live-race-active .teacher-footer {
+  display: none !important;
+}
+
+body.live-race-active .teacher-container {
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 15px;
+}
+
+body.live-race-active #teacherDashboard > :not(#liveRacePanel) {
+  display: none !important;
+}
+
+#liveRacePanel {
+  padding: 25px;
+  min-height: 95vh;
+  margin: 0;
+  background: #ffffff;
+}
+
+/* CABEÇALHO */
+
+.live-race-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.live-race-header span {
+  color: #168a18;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.live-race-header h2 {
+  font-size: clamp(25px, 4vw, 42px);
+  margin: 5px 0;
+  color: #173324;
+}
+
+#liveRaceMode {
+  font-weight: 900;
+  color: #168a18;
+}
+
+/* STATUS DA CORRIDA */
+
+#liveRaceStatus {
+  background: #eaf8eb;
+  color: #168a18;
+  padding: 15px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 900;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+/* PISTA */
+
+#liveRaceTrack {
+  background: #173324;
+  padding: 15px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.live-race-lane {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 8px;
+  border-bottom: 1px dashed #ffffff40;
+}
+
+.live-race-lane:last-child {
+  border-bottom: none;
+}
+
+.live-race-name {
+  width: 140px;
+  flex-shrink: 0;
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-race-path {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  background: #294b36;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.live-race-runner {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  font-size: 34px;
+  z-index: 2;
+  transition: left 0.4s linear;
+}
+
+.live-race-finish {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 25px;
+  height: 100%;
+  background: repeating-conic-gradient(
+    #ffffff 0% 25%,
+    #111111 0% 50%
+  ) 50% / 16px 16px;
+}
+
+.live-race-progress {
+  width: 55px;
+  color: #ffffff;
+  font-weight: 900;
+  text-align: right;
+}
+
+/* RANKING AO VIVO */
+
+.live-race-ranking {
+  margin-top: 25px;
+}
+
+.live-race-ranking h2 {
+  text-align: center;
+  font-size: 24px;
+  color: #173324;
+}
+
+.live-ranking-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 90px 100px 100px;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  margin-bottom: 7px;
+  border-radius: 10px;
+  background: #f2faf3;
+  color: #173324;
+  font-weight: 800;
+}
+
+.live-ranking-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.live-ranking-row:nth-child(1) {
+  background: #fff4cc;
+}
+
+.live-ranking-row:nth-child(2) {
+  background: #edf0f3;
+}
+
+.live-ranking-row:nth-child(3) {
+  background: #f8e6d5;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+  #liveRacePanel {
+    padding: 12px;
+  }
+
+  .live-race-header {
+    flex-wrap: wrap;
+  }
+
+  .live-race-name {
+    width: 75px;
+    font-size: 11px;
+  }
+
+  .live-race-runner {
+    font-size: 26px;
+  }
+
+  .live-race-lane {
+    gap: 6px;
+  }
+
+  .live-ranking-row {
+    grid-template-columns: 30px minmax(0, 1fr) 45px 55px 55px;
+    font-size: 11px;
+    gap: 5px;
+    padding: 8px;
+  }
+
+}
   </style>
 </head>
 
@@ -500,6 +714,37 @@
         <p>
           Escolha o texto que os alunos deverão
           digitar durante a competição.
+          <!-- SELETOR DE CENÁRIOS -->
+
+<div class="race-mode-selector">
+
+  <h3>🌎 ESCOLHA O CENÁRIO DA CORRIDA</h3>
+
+  <select id="raceScenario" style="
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #d7e8da;
+    border-radius: 12px;
+    background: #f7fbf8;
+    color: #173324;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  ">
+
+    <option value="classico">🏟️ Instituto Avançar — Clássico</option>
+
+    <option value="floresta">🌳 Floresta Amazônica</option>
+
+    <option value="deserto">🏜️ Deserto</option>
+
+    <option value="gelo">❄️ Mundo de Gelo</option>
+
+    <option value="vulcao">🌋 Vulcão</option>
+
+  </select>
+
+</div>
         </p>
 
         <textarea
@@ -617,6 +862,55 @@
 
       </div>
 
+      <!-- ACOMPANHAMENTO DA CORRIDA -->
+
+<section id="liveRacePanel" class="teacher-card hidden">
+
+  <div class="live-race-header">
+
+    <div>
+      <span>INSTITUTO AVANÇAR</span>
+      <h2>🏁 AVANÇAR RACE</h2>
+      <p id="liveRaceMode">MODO CLÁSSICO</p>
+    </div>
+
+    <button
+      id="fullscreenRaceBtn"
+      class="secondary-btn"
+      type="button"
+    >
+      ⛶ TELA CHEIA
+    </button>
+
+  </div>
+
+  <div id="liveRaceStatus">
+    Preparando corrida...
+  </div>
+
+  <div id="liveRaceTrack"></div>
+
+  <div class="live-race-ranking">
+
+    <h2>🏆 RANKING AO VIVO</h2>
+
+    <div id="liveRaceRanking"></div>
+
+  </div>
+
+  <div class="teacher-actions">
+
+    <button
+      id="backToDashboardBtn"
+      class="secondary-btn hidden"
+      type="button"
+    >
+      VOLTAR AO PAINEL
+    </button>
+
+  </div>
+
+</section>
       <!-- RANKING -->
 
       <div
