@@ -448,7 +448,7 @@ async function carregarSala() {
     const { data: sala, error } =
       await db
         .from("salas")
-        .select("id,codigo,status,inicio,modo_jogo")
+        .select("id,codigo,status,inicio,modo_jogo,cenario")
         .eq("id", idConsultado)
         .single();
 
@@ -599,6 +599,19 @@ el("roomStatus").textContent =
 // ==========================================
 let corridaVisualizadaId = null;
 function atualizarTelaCorrida(sala, jogadores) {
+    const cenariosPermitidos = [
+    "classico",
+    "floresta",
+    "deserto",
+    "gelo",
+    "vulcao"
+  ];
+
+  const cenarioAtual = cenariosPermitidos.includes(sala.cenario)
+    ? sala.cenario
+    : "classico";
+
+  document.body.dataset.cenario = cenarioAtual;
 
   const painel = el("liveRacePanel");
 
@@ -620,6 +633,7 @@ function atualizarTelaCorrida(sala, jogadores) {
   painel.classList.add("hidden");
 
   return;
+  
 
 }
 

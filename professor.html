@@ -512,6 +512,106 @@ body.live-race-active #teacherDashboard > :not(#liveRacePanel) {
   }
 
 }
+/* ==========================================
+   AVANÇAR RACE — CENÁRIOS DO PROFESSOR
+========================================== */
+
+/* FLORESTA AMAZÔNICA */
+
+body[data-cenario="floresta"] {
+    --prof-cenario: url("assets/cenarios/floresta.png");
+    --prof-borda: #168a18;
+    --prof-pista: rgba(115, 75, 35, 0.55);
+    --prof-pista-alt: rgba(85, 55, 25, 0.55);
+}
+
+/* DESERTO */
+
+body[data-cenario="deserto"] {
+    --prof-cenario: url("assets/cenarios/deserto.png");
+    --prof-borda: #d97706;
+    --prof-pista: rgba(194, 120, 45, 0.55);
+    --prof-pista-alt: rgba(146, 85, 30, 0.55);
+}
+
+/* MUNDO DE GELO */
+
+body[data-cenario="gelo"] {
+    --prof-cenario: url("assets/cenarios/gelo.png");
+    --prof-borda: #38bdf8;
+    --prof-pista: rgba(186, 230, 253, 0.55);
+    --prof-pista-alt: rgba(125, 211, 252, 0.55);
+}
+
+/* VULCÃO */
+
+body[data-cenario="vulcao"] {
+    --prof-cenario: url("assets/cenarios/vulcao.png");
+    --prof-borda: #f97316;
+    --prof-pista: rgba(41, 20, 15, 0.65);
+    --prof-pista-alt: rgba(65, 30, 20, 0.65);
+}
+
+/* APLICAR PAISAGEM */
+
+body.live-race-active:is(
+    [data-cenario="floresta"],
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) #liveRaceTrack {
+    background:
+        linear-gradient(#00000015, #00000025),
+        var(--prof-cenario) center / cover no-repeat;
+    border: 3px solid var(--prof-borda);
+}
+
+/* PERSONALIZAR PISTAS */
+
+body.live-race-active:is(
+    [data-cenario="floresta"],
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .live-race-path {
+    background: var(--prof-pista);
+    border: 1px solid #ffffff60;
+}
+
+body.live-race-active:is(
+    [data-cenario="floresta"],
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .live-race-lane:nth-child(even) .live-race-path {
+    background: var(--prof-pista-alt);
+}
+
+/* NOMES E PORCENTAGENS */
+
+body.live-race-active:is(
+    [data-cenario="floresta"],
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) :is(.live-race-name, .live-race-progress) {
+    background: #00000085;
+    padding: 6px;
+    border-radius: 6px;
+    color: white;
+    text-shadow: 0 1px 3px #000000;
+}
+
+/* DESTAQUE DOS CORREDORES */
+
+body.live-race-active:is(
+    [data-cenario="floresta"],
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .live-race-runner {
+    filter: drop-shadow(0 3px 4px #00000070);
+}
   </style>
 </head>
 

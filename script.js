@@ -59,6 +59,7 @@ let finished = false;
 
 let roomStatus = "aguardando";
 let modoJogo = "classico";
+let cenarioAtual = "classico";
 
 function modoCompeticaoAtivo() {
   return modoJogo === "competicao";
@@ -530,7 +531,7 @@ async function loadRoom() {
 
     const { data, error } = await dbRace
       .from("salas")
-     .select("id,codigo,status,inicio,texto,modo_jogo")
+    .select("id,codigo,status,inicio,texto,modo_jogo,cenario")
       .eq("id", roomId)
       .single();
 
@@ -541,6 +542,10 @@ currentText = data.texto;
 
 // Identificar o modo da corrida
 modoJogo = data.modo_jogo || "classico";
+// Identificar o cenário da corrida
+cenarioAtual = data.cenario || "classico";
+
+document.body.dataset.cenario = cenarioAtual;
 
 // Mostrar o painel apenas no Modo Competição
 const painelCompeticao = document.getElementById("competitionPanel");

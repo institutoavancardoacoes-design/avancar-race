@@ -1405,3 +1405,209 @@ button {
     letter-spacing: 1px;
     color: white;
 }
+/* ==========================================
+   AVANÇAR RACE — CENÁRIOS
+   FLORESTA AMAZÔNICA
+========================================== */
+
+body[data-cenario="floresta"] {
+  background-image: url("assets/cenarios/floresta.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+/* CENÁRIO — FLORESTA AMAZÔNICA */
+
+body[data-cenario="floresta"] .race-world {
+  background: url("assets/cenarios/floresta.png")
+    center / cover no-repeat;
+
+  border: 3px solid #168a18;
+}
+
+body[data-cenario="floresta"] .scenery-top,
+body[data-cenario="floresta"] .scenery-bottom,
+body[data-cenario="floresta"] .billboards,
+body[data-cenario="floresta"] .track-container,
+body[data-cenario="floresta"] .track-perspective {
+  background: transparent;
+}
+/* ==========================================
+   FLORESTA AMAZÔNICA — PISTAS PERSONALIZADAS
+========================================== */
+
+body[data-cenario="floresta"] {
+  background: var(--background);
+}
+
+body[data-cenario="floresta"] .track {
+  background: transparent;
+  border-left: 8px solid #ffffff90;
+  border-right: 8px solid #ffffff90;
+}
+
+body[data-cenario="floresta"] .lane {
+  background: rgba(115, 75, 35, 0.45);
+  border-bottom: 2px solid #ffffff90;
+}
+
+body[data-cenario="floresta"] .lane:nth-child(even) {
+  background: rgba(85, 55, 25, 0.45);
+}
+
+body[data-cenario="floresta"] .lane.player-lane {
+  background: rgba(34, 197, 94, 0.35);
+}
+
+body[data-cenario="floresta"] .runner-label {
+  color: #ffffff;
+  text-shadow: 1px 2px 4px #000000;
+}
+
+body[data-cenario="floresta"] .billboard {
+  background: #ffffff;
+  border: 2px solid #86efac;
+  box-shadow: 0 4px 0 #166534;
+}
+
+body[data-cenario="floresta"] .scenery-top,
+body[data-cenario="floresta"] .scenery-bottom {
+  color: transparent;
+}
+/* ==========================================
+   AVANÇAR RACE — NOVOS CENÁRIOS
+========================================== */
+
+/* DESERTO */
+
+body[data-cenario="deserto"] {
+    --cenario-imagem: url("assets/cenarios/deserto.png");
+    --cenario-borda: #d97706;
+    --cenario-pista: rgba(194, 120, 45, 0.40);
+    --cenario-pista-alternada: rgba(146, 85, 30, 0.40);
+    --cenario-jogador: rgba(250, 204, 21, 0.45);
+    --cenario-texto: #422006;
+}
+
+/* MUNDO DE GELO */
+
+body[data-cenario="gelo"] {
+    --cenario-imagem: url("assets/cenarios/gelo.png");
+    --cenario-borda: #38bdf8;
+    --cenario-pista: rgba(186, 230, 253, 0.40);
+    --cenario-pista-alternada: rgba(125, 211, 252, 0.40);
+    --cenario-jogador: rgba(14, 165, 233, 0.40);
+    --cenario-texto: #082f49;
+}
+
+/* VULCÃO */
+
+body[data-cenario="vulcao"] {
+    --cenario-imagem: url("assets/cenarios/vulcao.png");
+    --cenario-borda: #f97316;
+    --cenario-pista: rgba(41, 20, 15, 0.55);
+    --cenario-pista-alternada: rgba(65, 30, 20, 0.55);
+    --cenario-jogador: rgba(249, 115, 22, 0.50);
+    --cenario-texto: #ffffff;
+}
+
+/* APLICAR OS CENÁRIOS */
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .race-world {
+    background: var(--cenario-imagem) center / cover no-repeat;
+    border: 3px solid var(--cenario-borda);
+}
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) :is(
+    .scenery-top,
+    .scenery-bottom,
+    .billboards,
+    .track-container,
+    .track-perspective
+) {
+    background: transparent;
+}
+
+/* PISTAS PERSONALIZADAS */
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .track {
+    background: transparent;
+    border-left: 8px solid #ffffff90;
+    border-right: 8px solid #ffffff90;
+}
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .lane {
+    background: var(--cenario-pista);
+    border-bottom: 2px solid #ffffff90;
+}
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .lane:nth-child(even) {
+    background: var(--cenario-pista-alternada);
+}
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .lane.player-lane {
+    background: var(--cenario-jogador);
+}
+
+/* NOMES DOS JOGADORES */
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .runner-label {
+    color: var(--cenario-texto);
+    text-shadow: 0 1px 3px #ffffff80;
+}
+
+body[data-cenario="vulcao"] .runner-label {
+    text-shadow: 1px 2px 4px #000000;
+}
+
+/* OUTDOORS DO INSTITUTO */
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) .billboard {
+    background: #ffffff;
+    border: 2px solid var(--cenario-borda);
+    box-shadow: 0 4px 0 var(--cenario-borda);
+}
+
+/* REMOVER DECORAÇÕES DO CENÁRIO CLÁSSICO */
+
+body:is(
+    [data-cenario="deserto"],
+    [data-cenario="gelo"],
+    [data-cenario="vulcao"]
+) :is(.scenery-top, .scenery-bottom) {
+    color: transparent;
+}
