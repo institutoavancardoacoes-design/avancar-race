@@ -764,7 +764,31 @@ function renderizarAlunos() {
             )
 
         );
+// GERENCIAMENTO DE ACESSO DO ALUNO
 
+if (aluno.ativo && aluno.status === "aprovado") {
+
+    acoes.appendChild(
+
+        criarBotao(
+            "📋 Copiar login",
+            "btn-visualizar",
+            () => copiarLoginAluno(aluno)
+        )
+
+    );
+
+    acoes.appendChild(
+
+        criarBotao(
+            "🔑 Redefinir senha",
+            "btn-aprovar",
+            () => abrirModalSenhaAluno(aluno)
+        )
+
+    );
+
+}
         if (aluno.status === "pendente") {
 
             acoes.appendChild(
@@ -1611,3 +1635,400 @@ function configurarEventos() {
     });
 
 }
+// ==========================================
+// RECUPERAÇÃO DE ACESSO DOS ALUNOS
+// ==========================================
+
+let alunoRecuperacao = null;
+let salvandoSenhaAluno = false;
+let senhaConfirmadaAluno = "";
+
+// COPIAR TEXTO
+
+async function copiarTextoAcesso(texto) {
+
+    await navigator.clipboard.writeText(texto);
+
+}
+
+// COPIAR LOGIN
+
+async function copiarLoginAluno(aluno) {
+
+    try {
+
+        await copiarTextoAcesso(aluno.matricula);
+
+        mostrarMensagem(
+            "Login copiado com sucesso!",
+            "sucesso"
+        );
+
+    } catch {
+
+        mostrarMensagem(
+            "Não foi possível copiar o login.",
+            "erro"
+        );
+
+    }
+
+}
+
+// ABRIR MODAL
+
+function abrirModalSenhaAluno(aluno) {
+
+    if (!professorAtual || salvandoSenhaAluno) return;
+
+    if (!aluno.ativo || aluno.status !== "aprovado") return;
+
+    alunoRecuperacao = aluno;
+    senhaConfirmadaAluno = "";
+
+    el("senhaNomeAluno").textContent = aluno.nome;
+
+    el("senhaLoginAluno").value = aluno.matricula;
+
+    el("novaSenhaAluno").value = "";
+
+    el("novaSenhaAluno").type = "password";
+
+    el("novaSenhaAluno").readOnly = false;
+
+    el("mensagemSenhaAluno").textContent = "";
+
+    el("btnMostrarSenhaAluno").textContent =
+        "👁 Mostrar senha";
+
+    el("btnCopiarSenhaAluno").disabled = true;
+
+    el("btnSalvarSenhaAluno").disabled = false;
+
+    el("btnGerarSenhaAluno").disabled = false;
+
+    el("modalSenhaAluno").showModal();
+
+}
+
+// GERAR SENHA SEGURA
+
+function gerarSenhaAluno() {
+
+    const caracteres =
+        "ABCDEFGHJKLMNPQRSTUVWXYZ" +
+        "abcdefghijkmnopqrstuvwxyz" +
+        "23456789!@#$";
+
+    const limite =
+        256 - (256 % caracteres.length);
+
+    let senha = "";
+
+    while (senha.length < 12) {
+
+        const numero =
+            crypto.getRandomValues(
+                new Uint8Array(1)
+            )[0];
+
+        if (numero < limite) {
+
+            senha += caracteres[
+                numero % caracteres.length
+            ];
+
+        }
+
+    }
+
+    return senha;
+
+}
+
+// MENSAGEM DO MODAL
+
+function mensagemRecuperacao(texto, erro = false) {
+
+    const mensagem = el("mensagemSenhaAluno");
+
+    mensagem.textContent = texto;
+
+    mensagem.style.color = erro
+        ? "#dc2626"
+        : "#166534";
+
+}
+
+// SALVAR NOVA SENHA
+
+async function salvarNovaSenhaAluno() {
+
+    if (
+        !professorAtual ||
+        !alunoRecuperacao ||
+        salvandoSenhaAluno
+    ) return;
+
+    const senha = el("novaSenhaAluno").value;
+
+    if (
+        senha.length < 8 ||
+        new TextEncoder().encode(senha).length > 72
+    ) {
+
+        mensagemRecuperacao(
+            "Utilize uma senha com pelo menos 8 caracteres e até 72 bytes.",
+            true
+        );
+
+        return;
+
+    }
+
+    const confirmar = window.confirm(
+        `Deseja redefinir a senha de ${alunoRecuperacao.nome}? A senha anterior deixará de funcionar.`
+    );
+
+    if (!confirmar) return;
+
+    salvandoSenhaAluno = true;
+
+    el("btnSalvarSenhaAluno").disabled = true;
+
+    el("btnGerarSenhaAluno").disabled = true;
+
+    el("fecharModalSenha").disabled = true;
+
+    el("novaSenhaAluno").readOnly = true;
+
+    el("btnSalvarSenhaAluno").textContent =
+        "⏳ Redefinindo senha...";
+
+    mensagemRecuperacao(
+        "Processando solicitação..."
+    );
+
+    try {
+
+        const { data, error } =
+            await db.functions.invoke(
+                "redefinir-senha-aluno",
+                {
+                    body: {
+                        aluno_id: alunoRecuperacao.id,
+                        nova_senha: senha
+                    }
+                }
+            );
+
+        if (error) {
+
+            let detalhe = null;
+
+            try {
+
+                detalhe = await error.context?.json();
+
+            } catch {}
+
+            throw new Error(
+                detalhe?.erro ||
+                "Não foi possível redefinir a senha."
+            );
+
+        }
+
+        if (!data?.sucesso) {
+
+            throw new Error(
+                data?.erro ||
+                "Operação não confirmada."
+            );
+
+        }
+
+        senhaConfirmadaAluno = senha;
+
+        el("btnCopiarSenhaAluno").disabled = false;
+
+        mensagemRecuperacao(
+            "✅ Senha redefinida com sucesso! Copie e entregue ao aluno."
+        );
+
+    } catch (error) {
+
+        senhaConfirmadaAluno = "";
+
+        mensagemRecuperacao(
+            error.message,
+            true
+        );
+
+        el("novaSenhaAluno").readOnly = false;
+
+        el("btnSalvarSenhaAluno").disabled = false;
+
+        el("btnGerarSenhaAluno").disabled = false;
+
+    } finally {
+
+        salvandoSenhaAluno = false;
+
+        el("fecharModalSenha").disabled = false;
+
+        el("btnSalvarSenhaAluno").textContent =
+            "🔑 CONFIRMAR NOVA SENHA";
+
+    }
+
+}
+
+// EVENTOS DE RECUPERAÇÃO
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    el("fecharModalSenha").addEventListener(
+        "click",
+        () => {
+
+            if (salvandoSenhaAluno) return;
+
+            el("modalSenhaAluno").close();
+
+        }
+    );
+
+    el("modalSenhaAluno").addEventListener(
+        "cancel",
+        evento => {
+
+            if (salvandoSenhaAluno) {
+
+                evento.preventDefault();
+
+            }
+
+        }
+    );
+
+    el("modalSenhaAluno").addEventListener(
+        "close",
+        () => {
+
+            alunoRecuperacao = null;
+
+            senhaConfirmadaAluno = "";
+
+            el("novaSenhaAluno").value = "";
+
+            el("senhaLoginAluno").value = "";
+
+            el("senhaNomeAluno").textContent = "";
+
+            el("mensagemSenhaAluno").textContent = "";
+
+            el("btnCopiarSenhaAluno").disabled = true;
+
+        }
+    );
+
+    el("btnCopiarLoginAluno").addEventListener(
+        "click",
+        async () => {
+
+            try {
+
+                await copiarTextoAcesso(
+                    el("senhaLoginAluno").value
+                );
+
+                mensagemRecuperacao("Login copiado!");
+
+            } catch {
+
+                mensagemRecuperacao(
+                    "Não foi possível copiar o login.",
+                    true
+                );
+
+            }
+
+        }
+    );
+
+    el("btnMostrarSenhaAluno").addEventListener(
+        "click",
+        () => {
+
+            const campo = el("novaSenhaAluno");
+
+            const mostrar = campo.type === "password";
+
+            campo.type = mostrar
+                ? "text"
+                : "password";
+
+            el("btnMostrarSenhaAluno").textContent =
+                mostrar
+                    ? "🙈 Ocultar senha"
+                    : "👁 Mostrar senha";
+
+        }
+    );
+
+    el("btnGerarSenhaAluno").addEventListener(
+        "click",
+        () => {
+
+            if (salvandoSenhaAluno) return;
+
+            el("novaSenhaAluno").value =
+                gerarSenhaAluno();
+
+            el("novaSenhaAluno").type = "text";
+
+            el("btnMostrarSenhaAluno").textContent =
+                "🙈 Ocultar senha";
+
+            mensagemRecuperacao(
+                "Senha gerada. Confirme para salvar."
+            );
+
+        }
+    );
+
+    el("btnCopiarSenhaAluno").addEventListener(
+        "click",
+        async () => {
+
+            if (!senhaConfirmadaAluno) return;
+
+            try {
+
+                await copiarTextoAcesso(
+                    senhaConfirmadaAluno
+                );
+
+                mensagemRecuperacao(
+                    "Nova senha copiada com sucesso!"
+                );
+
+            } catch {
+
+                mensagemRecuperacao(
+                    "Não foi possível copiar a senha.",
+                    true
+                );
+
+            }
+
+        }
+    );
+
+    el("btnSalvarSenhaAluno").addEventListener(
+        "click",
+        salvarNovaSenhaAluno
+    );
+
+});

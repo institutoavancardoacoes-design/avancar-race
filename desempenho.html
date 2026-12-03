@@ -362,7 +362,7 @@
 
                                 <th>Aluno</th>
 
-                                <th>Matrícula</th>
+                                <th>Matrícula / Login</th>
 
                                 <th>Cadastro</th>
 
@@ -736,7 +736,136 @@
         </div>
 
     </dialog>
+<!-- MODAL DE RECUPERAÇÃO DE ACESSO -->
 
+<dialog id="modalSenhaAluno" class="modal">
+
+    <div class="modal-content"
+         style="max-width: 520px; margin: auto;">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>🔐 Recuperação de acesso</h2>
+                <p id="senhaNomeAluno"></p>
+            </div>
+
+            <button id="fecharModalSenha"
+                    class="btn-fechar"
+                    type="button"
+                    aria-label="Fechar">
+                ✕
+            </button>
+
+        </div>
+
+        <div style="padding: 20px 0;">
+
+            <label for="senhaLoginAluno">
+                <strong>Login do aluno</strong>
+            </label>
+
+            <input
+                id="senhaLoginAluno"
+                type="text"
+                readonly
+                style="width:100%; padding:14px;
+                       margin:10px 0;
+                       border:1px solid #d7e8da;
+                       border-radius:10px;
+                       box-sizing:border-box;"
+            >
+
+            <button
+                id="btnCopiarLoginAluno"
+                class="btn-primary"
+                type="button">
+                📋 Copiar login
+            </button>
+
+            <hr style="margin:25px 0;
+                       border:0;
+                       border-top:1px solid #e2e8f0;">
+
+            <label for="novaSenhaAluno">
+                <strong>Nova senha</strong>
+            </label>
+
+            <input
+                id="novaSenhaAluno"
+                type="password"
+                minlength="8"
+                maxlength="72"
+                autocomplete="new-password"
+                placeholder="Mínimo de 8 caracteres"
+                style="width:100%; padding:14px;
+                       margin:10px 0;
+                       border:1px solid #d7e8da;
+                       border-radius:10px;
+                       box-sizing:border-box;"
+            >
+
+            <div style="display:flex;
+                        gap:8px;
+                        flex-wrap:wrap;">
+
+                <button
+                    id="btnMostrarSenhaAluno"
+                    class="btn-acao btn-visualizar"
+                    type="button">
+                    👁 Mostrar senha
+                </button>
+
+                <button
+                    id="btnGerarSenhaAluno"
+                    class="btn-acao btn-visualizar"
+                    type="button">
+                    🎲 Gerar senha
+                </button>
+
+                <button
+                    id="btnCopiarSenhaAluno"
+                    class="btn-acao btn-visualizar"
+                    type="button"
+                    disabled>
+                    📋 Copiar senha
+                </button>
+
+            </div>
+
+            <div style="background:#f0fdf4;
+                        color:#166534;
+                        padding:15px;
+                        border-radius:12px;
+                        margin:20px 0;
+                        font-size:13px;">
+
+                A redefinição da senha não altera a matrícula,
+                o desempenho, os recordes ou o histórico
+                de partidas do aluno.
+
+            </div>
+
+            <button
+                id="btnSalvarSenhaAluno"
+                class="btn-primary"
+                type="button"
+                style="width:100%;">
+                🔑 CONFIRMAR NOVA SENHA
+            </button>
+
+            <p id="mensagemSenhaAluno"
+               role="status"
+               aria-live="polite"
+               style="margin-top:15px;
+                      font-weight:700;">
+            </p>
+
+        </div>
+
+    </div>
+
+</dialog>
     <!-- BIBLIOTECAS -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
