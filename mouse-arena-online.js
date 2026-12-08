@@ -5,21 +5,7 @@
 // CONEXÃO SUPABASE
 // ==========================================
 
-const arenaSupabase = window.supabase.createClient(
-
-    "https://mnbustwmlhvkfukkubud.supabase.co",
-
-    "sb_publishable_EaKFf_FKw3XDL7w4nqXX7g_nIXZF3O2",
-
-    {
-        auth: {
-            autoRefreshToken: true,
-            persistSession: true,
-            detectSessionInUrl: true
-        }
-    }
-
-);
+const arenaSupabase = supabaseClient;
 
 // ==========================================
 // ESTADO DO MULTIPLAYER

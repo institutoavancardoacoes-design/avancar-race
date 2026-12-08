@@ -39,6 +39,9 @@ const ambienteProfessor =
   paginaAtual === "professor.html" ||
   paginaAtual === "desempenho.html";
 
+const ambienteMouseArena =
+  paginaAtual === "mouse-arena.html";
+
 // ==========================================
 // CONEXÃO E AUTENTICAÇÃO
 // ==========================================
@@ -170,7 +173,7 @@ async function verificarPermissaoProfessor() {
 // Somente os alunos recebem autenticação
 // anônima automaticamente.
 
-if (!ambienteProfessor) {
+if (!ambienteProfessor && !ambienteMouseArena) {
 
   conectarSupabase();
 
