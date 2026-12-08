@@ -172,10 +172,18 @@ async function arenaInicializarOnline() {
 
     if (professor && botaoProfessor) {
 
-        botaoProfessor.hidden = false;
-        botaoProfessor.style.removeProperty("display");
+    botaoProfessor.hidden = false;
+    botaoProfessor.style.removeProperty("display");
 
-    }
+    // ABRIR PAINEL DO PROFESSOR AUTOMATICAMENTE
+
+    arenaMostrarTela("teacherArenaScreen");
+
+    await arenaCarregarTurmasProfessor();
+
+    await arenaCarregarSalasProfessor();
+
+}
 
     console.log(
         "MOUSE ARENA — Sistema online conectado."
