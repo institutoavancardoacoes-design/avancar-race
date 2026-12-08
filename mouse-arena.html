@@ -102,7 +102,21 @@
                     </span>
 
                 </button>
+<!-- GALERIA DE RAQUETES -->
 
+<button id="racketGalleryButton" class="mode-card">
+
+    <span class="mode-icon">🏓</span>
+
+    <h3>MINHAS RAQUETES</h3>
+
+    <p>Personalize sua raquete e desbloqueie poderes especiais.</p>
+
+    <span class="mode-action">
+        ACESSAR COLEÇÃO
+    </span>
+
+</button>
                 <button id="multiplayerButton"
         class="mode-card">
 
@@ -159,7 +173,91 @@
 
         </section>
 <!-- ENTRADA MULTIPLAYER -->
+<!-- ==========================================
+     GALERIA DE RAQUETES
+=========================================== -->
 
+<section id="racketGalleryScreen" class="screen">
+
+    <div class="racket-gallery-header">
+
+        <button id="backFromRacketsButton" type="button">
+            ← VOLTAR
+        </button>
+
+        <h1>🏓 MINHAS RAQUETES</h1>
+
+        <p>Escolha sua raquete e domine a arena.</p>
+
+    </div>
+
+    <!-- PROGRESSO DE DESBLOQUEIO -->
+
+    <div class="racket-unlock-panel">
+
+        <h2>🔒 DESBLOQUEIO DE PODERES</h2>
+
+        <p>Vença 10 adversários diferentes no modo online.</p>
+
+        <div class="racket-progress-track">
+
+            <div id="racketProgressFill"
+                 class="racket-progress-fill">
+            </div>
+
+        </div>
+
+        <strong id="racketProgressText">
+            0 / 10 adversários vencidos
+        </strong>
+
+    </div>
+
+    <!-- RAQUETE EQUIPADA -->
+
+    <div class="equipped-racket-panel">
+
+        <h2>RAQUETE EQUIPADA</h2>
+
+        <div id="equippedRacketPreview"></div>
+
+        <h3 id="equippedRacketName">
+            Classic Green
+        </h3>
+
+        <p id="equippedRacketPower">
+            Raquete clássica
+        </p>
+
+    </div>
+
+    <!-- RAQUETES CLÁSSICAS -->
+
+    <h2 class="racket-category-title">
+        🏓 RAQUETES CLÁSSICAS
+    </h2>
+
+    <p>10 modelos disponíveis gratuitamente.</p>
+
+    <div id="classicRacketsGrid"
+         class="rackets-grid">
+    </div>
+
+    <!-- RAQUETES ESPECIAIS -->
+
+    <h2 class="racket-category-title">
+        ⚡ RAQUETES ESPECIAIS
+    </h2>
+
+    <p>Desbloqueie poderes e habilidades exclusivas.</p>
+
+    <div id="specialRacketsGrid"
+         class="rackets-grid">
+    </div>
+
+    <p id="racketGalleryFeedback"></p>
+
+</section>
 <section id="joinRoomScreen" class="screen">
 
     <div class="arena-room-container">
@@ -917,7 +1015,7 @@
          role="status">
     </div>
 
-    <div class="power-panel">
+    <div id="arenaPowerPanel" class="power-panel">
 
         <div class="power-heading">
             <strong>⚡ ENERGIA ESPECIAL</strong>
@@ -931,11 +1029,11 @@
         <div class="power-controls">
 
             <span>
-                <kbd>🖱️ E</kbd> — 🔥 Fire Smash
+                <kbd>🖱️ E</kbd> — <span id="arenaAttackName">🔥 Fire Smash</span>
             </span>
 
             <span>
-                <kbd>🖱️ D</kbd> — 🛡️ Power Defense
+                <kbd>🖱️ D</kbd> — <span id="arenaDefenseName">🛡️ Power Defense</span>
             </span>
 
         </div>

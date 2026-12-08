@@ -704,7 +704,41 @@ function renderizarDestaques() {
 // ==========================================
 // GESTÃO DE ALUNOS
 // ==========================================
+async function excluirAluno(aluno) {
 
+    const confirmou = window.confirm(
+        `Deseja realmente excluir o aluno ${aluno.nome}?\n\n` +
+        `Esta ação não poderá ser desfeita.`
+    );
+
+    if (!confirmou) return;
+
+    try {
+
+        const { error } = await supabaseClient.rpc(
+            "excluir_aluno",
+            {
+                p_aluno_id: aluno.id
+            }
+        );
+
+        if (error) throw error;
+
+        alert("Aluno excluído com sucesso!");
+
+        window.location.reload();
+
+    } catch (erro) {
+
+        console.error("Erro ao excluir aluno:", erro);
+
+        alert(
+            erro.message || "Não foi possível excluir o aluno."
+        );
+
+    }
+
+}
 function renderizarAlunos() {
 
     const tabela = el("tabelaAlunos");
@@ -789,6 +823,19 @@ if (aluno.ativo && aluno.status === "aprovado") {
     );
 
 }
+acoes.appendChild(
+
+    criarBotao(
+
+        "🗑 Excluir aluno",
+
+        "btn-rejeitar",
+
+        () => excluirAluno(aluno)
+
+    )
+
+);
         if (aluno.status === "pendente") {
 
             acoes.appendChild(

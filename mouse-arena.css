@@ -1582,3 +1582,984 @@ body:has(#gameScreen:not(.hidden)) {
     border-color: #22c55e;
     color: #08110b;
 }
+/* ==========================================
+   MOUSE ARENA — GALERIA DE RAQUETES
+========================================== */
+
+#racketGalleryScreen {
+    padding: 25px;
+    color: #ffffff;
+}
+
+.racket-gallery-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+#backFromRacketsButton {
+    display: block;
+    padding: 12px 22px;
+    background: #1e293b;
+    color: #ffffff;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#backFromRacketsButton:hover {
+    background: #334155;
+}
+
+.racket-gallery-header h1 {
+    font-size: 32px;
+    margin: 20px 0 10px;
+}
+
+.racket-unlock-panel {
+    padding: 25px;
+    margin-bottom: 25px;
+    background: linear-gradient(135deg, #172033, #111827);
+    border: 1px solid #eab308;
+    border-radius: 16px;
+}
+
+.racket-unlock-panel h2 {
+    color: #facc15;
+}
+
+.racket-progress-track {
+    height: 14px;
+    background: #334155;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0 12px;
+}
+
+.racket-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #eab308, #facc15);
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.equipped-racket-panel {
+    text-align: center;
+    padding: 25px;
+    margin-bottom: 30px;
+    background: radial-gradient(circle, #243b53, #0f172a);
+    border: 1px solid #38bdf8;
+    border-radius: 18px;
+}
+
+#equippedRacketPreview {
+    width: 100%;
+    height: 220px;
+    margin: 15px auto;
+}
+
+.racket-category-title {
+    margin-top: 35px;
+    margin-bottom: 10px;
+}
+
+.rackets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.racket-card {
+    position: relative;
+    padding: 18px;
+    text-align: center;
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.racket-card:hover {
+    transform: translateY(-5px);
+    border-color: #38bdf8;
+}
+
+.racket-card.selected {
+    border: 2px solid #22c55e;
+    box-shadow: 0 0 20px #22c55330;
+}
+
+.racket-card.special {
+    background: linear-gradient(145deg, #24143d, #111827);
+    border-color: #9333ea;
+}
+
+.racket-card.locked {
+    opacity: 0.65;
+}
+
+.racket-preview {
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.racket-equip-button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.racket-equip-button:hover {
+    background: #1d4ed8;
+}
+
+.racket-equip-button:disabled {
+    background: #334155;
+    cursor: not-allowed;
+}
+
+#racketGalleryFeedback {
+    text-align: center;
+    margin: 20px 0;
+    color: #22c55e;
+}
+/* ==========================================
+   INFERNO — RAQUETE DE FOGO
+========================================== */
+
+.racket-card[data-racket="inferno"] {
+    background: radial-gradient(
+        ellipse at center,
+        #541500,
+        #210900 65%,
+        #100500
+    );
+
+    border-color: #ff4500;
+    box-shadow: 0 0 18px #ff450044;
+}
+
+.racket-card[data-racket="inferno"].locked {
+    opacity: 1;
+}
+
+.power-fogo {
+    position: relative;
+    isolation: isolate;
+}
+
+.power-fogo > div:last-child {
+    background: repeating-linear-gradient(
+        125deg,
+        #210500 0px,
+        #420800 12px,
+        #ff4500 14px,
+        #ffb000 16px,
+        #420800 19px
+    ) !important;
+
+    border-color: #ff9d00 !important;
+
+    box-shadow:
+        0 0 10px #ffcc00,
+        0 0 25px #ff4500,
+        0 0 40px #ff2200 !important;
+
+    z-index: 2;
+}
+
+/* CHAMAS */
+
+.power-fogo .racket-aura {
+    position: absolute;
+    width: 115px;
+    height: 125px;
+    bottom: 22px;
+    left: 50%;
+
+    background: linear-gradient(
+        to top,
+        #ff2200,
+        #ff6600,
+        #ffcc00,
+        #ffffaa
+    );
+
+    clip-path: polygon(
+        0% 100%,
+        5% 45%,
+        20% 65%,
+        25% 15%,
+        40% 45%,
+        50% 0%,
+        65% 45%,
+        80% 15%,
+        85% 65%,
+        100% 40%,
+        100% 100%
+    );
+
+    transform: translateX(-50%);
+
+    animation: infernoFlames 0.45s infinite alternate ease-in-out;
+
+    z-index: 1;
+}
+
+/* BRASAS */
+
+.power-fogo .racket-particles {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #ffcc00;
+    border-radius: 50%;
+    left: 50%;
+    bottom: 20px;
+
+    box-shadow:
+        -45px -20px #ff6600,
+        38px -35px #ffcc00,
+        -30px -60px #ff3300,
+        48px -70px #ffaa00,
+        15px -90px #ffff00,
+        -15px -100px #ff6600;
+
+    animation: infernoEmbers 1.4s infinite linear;
+
+    z-index: 3;
+}
+
+/* ANIMAÇÃO DAS CHAMAS */
+
+@keyframes infernoFlames {
+
+    0% {
+        transform: translateX(-50%) scale(0.95, 1);
+        filter: brightness(1);
+    }
+
+    50% {
+        transform: translateX(-50%) scale(1.08, 1.15);
+        filter: brightness(1.5);
+    }
+
+    100% {
+        transform: translateX(-50%) scale(1, 0.95);
+        filter: brightness(1.2);
+    }
+
+}
+
+/* ANIMAÇÃO DAS BRASAS */
+
+@keyframes infernoEmbers {
+
+    0% {
+        transform: translateY(15px);
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    75% {
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translateY(-40px);
+        opacity: 0;
+    }
+
+}
+
+/* NOME INCANDESCENTE */
+
+.racket-card[data-racket="inferno"] h3 {
+    color: #ff9500;
+
+    text-shadow:
+        0 0 8px #ff4500,
+        0 0 15px #ff2200;
+}
+/* ==========================================
+   MOUSE ARENA — RAQUETES ELEMENTAIS
+========================================== */
+
+.racket-card.special.locked {
+    opacity: 1;
+}
+
+.racket-card.special .racket-preview {
+    position: relative;
+    isolation: isolate;
+}
+
+.racket-card.special .racket-preview > div:last-child {
+    z-index: 2;
+}
+
+.racket-card.special .racket-aura,
+.racket-card.special .racket-particles {
+    position: absolute;
+    pointer-events: none;
+}
+
+.racket-card.special .racket-particles {
+    z-index: 3;
+}
+
+/* ==========================================
+   THUNDER — RAIO
+========================================== */
+
+.racket-card[data-racket="thunder"] {
+    background: radial-gradient(#514500, #151300 75%);
+    border-color: #ffe600;
+    box-shadow: 0 0 15px #ffe60033;
+}
+
+.power-raio > div:last-child {
+    background: repeating-linear-gradient(
+        125deg,
+        #151515 0px,
+        #151515 14px,
+        #fff700 16px,
+        #ffffff 18px,
+        #151515 21px
+    ) !important;
+
+    border-color: #ffff00 !important;
+    box-shadow: 0 0 25px #ffee00 !important;
+}
+
+.power-raio .racket-aura {
+    width: 120px;
+    height: 125px;
+    background: #ffff66;
+
+    clip-path: polygon(
+        45% 0%, 58% 30%, 90% 10%,
+        75% 45%, 100% 55%, 65% 65%,
+        80% 100%, 45% 75%, 20% 100%,
+        30% 60%, 0% 40%, 35% 35%
+    );
+
+    animation: thunderElectric 0.35s infinite alternate;
+}
+
+.power-raio .racket-particles::before {
+    content: "ϟ";
+    display: block;
+    color: #ffffff;
+    font-size: 85px;
+    text-shadow: 0 0 12px #ffff00;
+    animation: thunderElectric 0.5s infinite alternate;
+}
+
+@keyframes thunderElectric {
+    0% {
+        opacity: 0.3;
+        transform: scale(0.9) rotate(-8deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1.08) rotate(8deg);
+    }
+}
+
+.racket-card[data-racket="thunder"] h3 {
+    color: #ffee00;
+    text-shadow: 0 0 10px #ffff00;
+}
+
+/* ==========================================
+   FROST — GELO
+========================================== */
+
+.racket-card[data-racket="frost"] {
+    background: radial-gradient(#164e63, #061421 75%);
+    border-color: #67e8f9;
+    box-shadow: 0 0 15px #67e8f944;
+}
+
+.power-gelo > div:last-child {
+    background: repeating-conic-gradient(
+        #cffafe 0deg,
+        #0891b2 30deg,
+        #ffffff 45deg,
+        #38bdf8 70deg
+    ) !important;
+
+    border-color: #e0faff !important;
+    box-shadow: 0 0 25px #67e8f9 !important;
+}
+
+.power-gelo .racket-aura {
+    width: 125px;
+    height: 125px;
+    background: radial-gradient(
+        #ffffffaa,
+        #67e8f955,
+        transparent 70%
+    );
+
+    filter: blur(5px);
+    animation: frostMist 3s infinite alternate;
+}
+
+.power-gelo .racket-particles::before {
+    content: "❄";
+    display: block;
+    font-size: 110px;
+    color: #e0faff;
+    opacity: 0.7;
+    animation: elementalSpin 12s infinite linear;
+}
+
+@keyframes frostMist {
+    from {
+        transform: scale(0.85);
+        opacity: 0.5;
+    }
+
+    to {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+.racket-card[data-racket="frost"] h3 {
+    color: #a5f3fc;
+    text-shadow: 0 0 12px #22d3ee;
+}
+
+/* ==========================================
+   HURRICANE — VENTO
+========================================== */
+
+.racket-card[data-racket="hurricane"] {
+    background: radial-gradient(#334155, #0f172a 75%);
+    border-color: #cbd5e1;
+}
+
+.power-vento > div:last-child {
+    background: repeating-linear-gradient(
+        145deg,
+        #334155,
+        #94a3b8 10px,
+        #ffffff 13px,
+        #64748b 18px
+    ) !important;
+
+    border-color: #ffffff !important;
+}
+
+.power-vento .racket-aura {
+    width: 125px;
+    height: 125px;
+    border: 5px solid transparent;
+    border-top-color: #ffffff;
+    border-bottom-color: #94a3b8;
+    border-radius: 50%;
+
+    box-shadow: 0 0 15px #ffffff44;
+    animation: elementalSpin 1.3s infinite linear;
+}
+
+.power-vento .racket-particles {
+    width: 115px;
+    height: 55px;
+    border-top: 3px solid #ffffff;
+    border-bottom: 3px solid #cbd5e1;
+    border-radius: 50%;
+
+    animation: elementalSpin 0.9s infinite linear reverse;
+}
+
+.racket-card[data-racket="hurricane"] h3 {
+    color: #e2e8f0;
+    text-shadow: 0 0 10px #ffffff;
+}
+
+/* ==========================================
+   SHADOW — ESCURIDÃO
+========================================== */
+
+.racket-card[data-racket="shadow"] {
+    background: radial-gradient(#290b42, #050008 75%);
+    border-color: #9333ea;
+}
+
+.power-escuridao > div:last-child {
+    background: radial-gradient(
+        #000000,
+        #170025 60%,
+        #6b21a8
+    ) !important;
+
+    border-color: #9333ea !important;
+
+    box-shadow:
+        0 0 15px #9333ea,
+        inset 0 0 20px #000000 !important;
+}
+
+.power-escuridao .racket-aura {
+    width: 125px;
+    height: 125px;
+    border-radius: 40% 60% 70% 30%;
+
+    background: radial-gradient(
+        #000000,
+        #581c87,
+        transparent 75%
+    );
+
+    filter: blur(5px);
+    animation: shadowSmoke 2s infinite alternate;
+}
+
+.power-escuridao .racket-particles {
+    width: 100px;
+    height: 100px;
+    border: 3px dashed #a855f7;
+    border-radius: 50%;
+    animation: elementalSpin 5s infinite linear;
+}
+
+@keyframes shadowSmoke {
+    from {
+        transform: scale(0.8) rotate(0deg);
+    }
+
+    to {
+        transform: scale(1.2) rotate(180deg);
+    }
+}
+
+.racket-card[data-racket="shadow"] h3 {
+    color: #c084fc;
+    text-shadow: 0 0 12px #9333ea;
+}
+
+/* ==========================================
+   SOLAR — LUZ
+========================================== */
+
+.racket-card[data-racket="solar"] {
+    background: radial-gradient(#594400, #1a1000 75%);
+    border-color: #facc15;
+}
+
+.power-luz > div:last-child {
+    background: radial-gradient(
+        #ffffff,
+        #fff7ae 25%,
+        #facc15 60%,
+        #f59e0b
+    ) !important;
+
+    border-color: #ffffff !important;
+
+    box-shadow:
+        0 0 20px #ffffff,
+        0 0 35px #facc15 !important;
+}
+
+.power-luz .racket-aura {
+    width: 130px;
+    height: 130px;
+
+    background: repeating-conic-gradient(
+        #ffe066 0deg 8deg,
+        transparent 8deg 30deg
+    );
+
+    border-radius: 50%;
+    animation: elementalSpin 10s infinite linear;
+}
+
+.power-luz .racket-particles {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+
+    animation: elementalPulse 2s infinite;
+}
+
+.racket-card[data-racket="solar"] h3 {
+    color: #fff7ae;
+    text-shadow: 0 0 15px #facc15;
+}
+
+/* ==========================================
+   MAGNETIC — MAGNETISMO
+========================================== */
+
+.racket-card[data-racket="magnetic"] {
+    background: radial-gradient(#312e81, #080b25 75%);
+    border-color: #818cf8;
+}
+
+.power-magnetismo > div:last-child {
+    background: linear-gradient(
+        90deg,
+        #dc2626 0%,
+        #dc2626 45%,
+        #e2e8f0 50%,
+        #2563eb 55%,
+        #2563eb 100%
+    ) !important;
+
+    border-color: #c7d2fe !important;
+    box-shadow: 0 0 20px #818cf8 !important;
+}
+
+.power-magnetismo .racket-aura {
+    width: 130px;
+    height: 65px;
+    border: 3px solid #60a5fa;
+    border-radius: 50%;
+
+    animation: elementalSpin 2s infinite linear;
+}
+
+.power-magnetismo .racket-particles {
+    width: 125px;
+    height: 65px;
+    border: 3px solid #f87171;
+    border-radius: 50%;
+
+    animation: elementalSpin 2s infinite linear reverse;
+}
+
+.racket-card[data-racket="magnetic"] h3 {
+    color: #a5b4fc;
+    text-shadow: 0 0 12px #6366f1;
+}
+
+/* ==========================================
+   CRYSTAL — CRISTAL
+========================================== */
+
+.racket-card[data-racket="crystal"] {
+    background: radial-gradient(#155e75, #071d2c 75%);
+    border-color: #22d3ee;
+}
+
+.power-cristal > div:last-child {
+    background: conic-gradient(
+        #ffffff,
+        #67e8f9,
+        #0369a1,
+        #ffffff,
+        #22d3ee,
+        #075985,
+        #ffffff
+    ) !important;
+
+    border-color: #a5f3fc !important;
+    box-shadow: 0 0 25px #22d3ee !important;
+}
+
+.power-cristal .racket-aura {
+    width: 120px;
+    height: 120px;
+
+    background: linear-gradient(
+        45deg,
+        #22d3ee88,
+        #ffffffaa,
+        #0284c755
+    );
+
+    clip-path: polygon(
+        50% 0%, 90% 25%,
+        100% 65%, 50% 100%,
+        0% 65%, 10% 25%
+    );
+
+    animation: elementalPulse 2s infinite;
+}
+
+.power-cristal .racket-particles::before {
+    content: "✦";
+    display: block;
+    font-size: 100px;
+    color: #ffffff;
+    text-shadow: 0 0 20px #22d3ee;
+    animation: crystalShine 2s infinite;
+}
+
+@keyframes crystalShine {
+    0%, 100% {
+        opacity: 0.15;
+        transform: scale(0.6);
+    }
+
+    50% {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+}
+
+.racket-card[data-racket="crystal"] h3 {
+    color: #67e8f9;
+    text-shadow: 0 0 12px #22d3ee;
+}
+
+/* ==========================================
+   METEOR — METEORO
+========================================== */
+
+.racket-card[data-racket="meteor"] {
+    background: radial-gradient(#5c190b, #120502 75%);
+    border-color: #dc2626;
+}
+
+.power-meteoro > div:last-child {
+    background:
+        repeating-linear-gradient(
+            55deg,
+            transparent 0px 18px,
+            #ff4500 19px 21px,
+            transparent 22px 30px
+        ),
+        repeating-linear-gradient(
+            145deg,
+            #292524 0px 12px,
+            #ff9500 13px 15px,
+            #44403c 16px 25px
+        ) !important;
+
+    border-color: #f97316 !important;
+    box-shadow: 0 0 25px #dc2626 !important;
+}
+
+.power-meteoro .racket-aura {
+    width: 115px;
+    height: 130px;
+
+    background: linear-gradient(
+        135deg,
+        transparent,
+        #ff2200,
+        #ff9500
+    );
+
+    clip-path: polygon(
+        0% 0%, 70% 30%, 100% 65%,
+        75% 100%, 35% 80%, 20% 40%
+    );
+
+    animation: elementalPulse 0.8s infinite;
+}
+
+.power-meteoro .racket-particles {
+    width: 5px;
+    height: 5px;
+    background: #ff9500;
+
+    box-shadow:
+        -40px -35px #ff4500,
+        45px -30px #ffaa00,
+        -35px 40px #ff2200,
+        30px 45px #ff6600;
+
+    animation: elementalSpin 3s infinite linear;
+}
+
+.racket-card[data-racket="meteor"] h3 {
+    color: #fb923c;
+    text-shadow: 0 0 15px #dc2626;
+}
+
+/* ==========================================
+   GRAVITY — GRAVIDADE
+========================================== */
+
+.racket-card[data-racket="gravity"] {
+    background: radial-gradient(#3b0764, #030008 75%);
+    border-color: #a855f7;
+}
+
+.power-gravidade > div:last-child {
+    background: radial-gradient(
+        #000000 10%,
+        #170025 30%,
+        #7e22ce 45%,
+        #000000 65%,
+        #312e81
+    ) !important;
+
+    border-color: #c084fc !important;
+
+    box-shadow:
+        0 0 20px #9333ea,
+        0 0 35px #4f46e5 !important;
+}
+
+.power-gravidade .racket-aura {
+    width: 125px;
+    height: 125px;
+
+    background: conic-gradient(
+        transparent,
+        #9333ea,
+        transparent,
+        #6366f1,
+        transparent
+    );
+
+    border-radius: 50%;
+    animation: elementalSpin 2s infinite linear;
+}
+
+.power-gravidade .racket-particles {
+    width: 5px;
+    height: 5px;
+    background: #ffffff;
+    border-radius: 50%;
+
+    box-shadow:
+        50px 0 #c084fc,
+        -50px 0 #ffffff,
+        0 55px #818cf8,
+        0 -55px #a855f7,
+        35px 35px #ffffff,
+        -35px -35px #ffffff;
+
+    animation: elementalSpin 3s infinite linear reverse;
+}
+
+.racket-card[data-racket="gravity"] h3 {
+    color: #d8b4fe;
+    text-shadow: 0 0 15px #9333ea;
+}
+
+/* ==========================================
+   ANIMAÇÕES ELEMENTAIS COMPARTILHADAS
+========================================== */
+
+@keyframes elementalSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes elementalPulse {
+    0%, 100% {
+        transform: scale(0.85);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+/* RESPEITAR PREFERÊNCIA DE MOVIMENTO REDUZIDO */
+
+@media (prefers-reduced-motion: reduce) {
+    .racket-card.special *,
+    .racket-card.special *::before,
+    .racket-card.special *::after {
+        animation: none !important;
+    }
+}
+/* CORREÇÃO DOS CLIQUES NAS RAQUETES */
+
+.racket-card.special.locked {
+    pointer-events: auto !important;
+    opacity: 1;
+}
+
+.racket-card .racket-preview,
+.racket-card .racket-aura,
+.racket-card .racket-particles {
+    pointer-events: none !important;
+}
+
+.racket-card .racket-equip-button {
+    position: relative;
+    z-index: 10;
+    pointer-events: auto;
+}
+
+.racket-card .racket-equip-button:disabled {
+    pointer-events: none;
+    cursor: not-allowed;
+}
+/* ==========================================
+   PRÉVIA ELEMENTAL DA RAQUETE EQUIPADA
+========================================== */
+
+#equippedRacketPreview {
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.equipped-racket-model {
+    width: 160px;
+    transform: scale(1.8);
+}
+
+.equipped-racket-model .racket-preview {
+    position: relative;
+    isolation: isolate;
+}
+
+.equipped-racket-model .racket-aura,
+.equipped-racket-model .racket-particles {
+    position: absolute;
+    pointer-events: none;
+}
+
+.equipped-racket-model .racket-aura {
+    z-index: 1;
+}
+
+.equipped-racket-model .racket-particles {
+    z-index: 3;
+}
+
+#equippedRacketName {
+    font-size: 28px;
+    font-weight: 900;
+}
+
+#equippedRacketPower {
+    font-size: 17px;
+    letter-spacing: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .equipped-racket-model *,
+    .equipped-racket-model *::before,
+    .equipped-racket-model *::after {
+        animation: none !important;
+    }
+
+}

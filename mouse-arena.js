@@ -29,7 +29,39 @@ const TABLE_HEIGHT = 2;
 const NET_HEIGHT = 0.55;
 
 const BALL_RADIUS = 0.12;
-const WIN_SCORE = 10;
+let WIN_SCORE = 10;
+
+// =============================================
+// CONFIGURAÇÃO DO MULTIPLAYER
+// =============================================
+
+const arenaMultiplayer = {
+
+    ativo: false,
+
+    host: false,
+
+    posicao: 0,
+
+    partidaId: null,
+
+    canal: null,
+
+    conectado: false,
+
+    ultimoEnvio: 0,
+
+    adversario: {
+
+        x: 0,
+
+        y: 2.7,
+
+        z: -4.8
+
+    }
+
+};
 const GRAVITY = 12;
 
 const clamp = (v, min, max) =>
@@ -38,6 +70,7 @@ const clamp = (v, min, max) =>
 let running = false;
 let paused = false;
 let finished = false;
+
 
 let playerScore = 0;
 let computerScore = 0;
@@ -62,7 +95,57 @@ let paddleVelocityY = 0;
 // =============================================
 // SISTEMA DE PODERES ESPECIAIS
 // =============================================
+// ==========================================
+// MOUSE ARENA — CATÁLOGO DE RAQUETES
+// ==========================================
 
+const ARENA_RACKETS = [
+
+    // RAQUETES CLÁSSICAS
+
+    { id: "green", name: "Classic Green", color: 0x22c55e, power: null },
+    { id: "blue", name: "Royal Blue", color: 0x2563eb, power: null },
+    { id: "red", name: "Red Force", color: 0xdc2626, power: null },
+    { id: "black", name: "Black Edition", color: 0x111111, power: null },
+    { id: "white", name: "White Edition", color: 0xffffff, power: null },
+    { id: "gold", name: "Golden Elite", color: 0xd4af37, power: null },
+    { id: "purple", name: "Purple Royal", color: 0x9333ea, power: null },
+    { id: "orange", name: "Orange Impact", color: 0xf97316, power: null },
+    { id: "pink", name: "Pink Style", color: 0xec4899, power: null },
+    { id: "silver", name: "Silver Premium", color: 0xc0c0c0, power: null },
+
+    // RAQUETES ESPECIAIS
+
+    { id: "inferno", name: "Inferno", color: 0xff4500, power: "fogo" },
+    { id: "thunder", name: "Thunder", color: 0xffdd00, power: "raio" },
+    { id: "frost", name: "Frost", color: 0x67e8f9, power: "gelo" },
+    { id: "hurricane", name: "Hurricane", color: 0x94a3b8, power: "vento" },
+    { id: "shadow", name: "Shadow", color: 0x301050, power: "escuridao" },
+    { id: "solar", name: "Solar", color: 0xffe066, power: "luz" },
+    { id: "magnetic", name: "Magnetic", color: 0x6366f1, power: "magnetismo" },
+    { id: "crystal", name: "Crystal", color: 0x38bdf8, power: "cristal" },
+    { id: "meteor", name: "Meteor", color: 0xb91c1c, power: "meteoro" },
+    { id: "gravity", name: "Gravity", color: 0x581c87, power: "gravidade" }
+
+];
+
+// RAQUETE EQUIPADA INICIALMENTE
+
+let arenaSelectedRacket = "green";
+
+// REQUISITO PARA DESBLOQUEIO ONLINE
+
+const ARENA_UNLOCK_WINS = 10;
+
+// CONSULTAR RAQUETE EQUIPADA
+
+function arenaGetSelectedRacket() {
+
+    return ARENA_RACKETS.find(
+        racket => racket.id === arenaSelectedRacket
+    ) || ARENA_RACKETS[0];
+
+}
 const POWER_MAX = 100;
 
 let powerEnergy = 0;
@@ -105,6 +188,20 @@ function showPowerAlert(message, color = "#ffffff") {
 }
 
 function updatePowerBar() {
+        const equippedRacket = ARENA_RACKETS.find(
+        racket => racket.id === arenaSelectedRacket
+    );
+
+    const powerPanel = document.getElementById(
+        "arenaPowerPanel"
+    );
+
+    if (powerPanel) {
+
+        powerPanel.style.display =
+            equippedRacket?.power ? "" : "none";
+
+    }
 
     const bar = document.getElementById("powerFill");
     const label = document.getElementById("powerValue");
@@ -142,6 +239,13 @@ canvas.addEventListener("contextmenu", event => {
 canvas.addEventListener("pointerdown", event => {
 
    if (!running || paused || finished) return;
+   const selectedRacket = ARENA_RACKETS.find(
+    racket => racket.id === arenaSelectedRacket
+);
+
+if (!selectedRacket || !selectedRacket.power) {
+    return;
+}
 if (updateArenaReplay()) {
 
     updateCrowd();
@@ -155,6 +259,28 @@ if (updateArenaReplay()) {
 }
 
     event.preventDefault();
+    // CONTROLE DOS PODERES MULTIPLAYER
+
+if (
+    arenaMultiplayer.ativo &&
+    !arenaMultiplayer.host
+) {
+
+    if (event.button === 0) {
+
+        arenaEnviarPoder("ataque");
+
+    }
+
+    if (event.button === 2) {
+
+        arenaEnviarPoder("defesa");
+
+    }
+
+    return;
+
+}
 
     // BOTÃO ESQUERDO — FIRE SMASH
 
@@ -573,7 +699,219 @@ createBox(
     TABLE_HEIGHT - 0.11,
     0
 );
+// ==========================================
+// SUPERFÍCIE ELEMENTAL DA MESA
+// ==========================================
 
+const arenaElementalSurface = new THREE.Mesh(
+
+    new THREE.PlaneGeometry(
+        TABLE_WIDTH - 0.04,
+        TABLE_LENGTH - 0.04
+    ),
+
+    new THREE.MeshStandardMaterial({
+
+        color: 0x67e8f9,
+        emissive: 0x22d3ee,
+        emissiveIntensity: 0.6,
+
+        transparent: true,
+        opacity: 0,
+
+        metalness: 0.4,
+        roughness: 0.15,
+
+        depthWrite: false
+
+    })
+
+);
+
+arenaElementalSurface.rotation.x = -Math.PI / 2;
+
+arenaElementalSurface.position.set(
+    0,
+    TABLE_HEIGHT + 0.008,
+    0
+);
+
+arenaElementalSurface.visible = false;
+
+scene.add(arenaElementalSurface);
+// ==========================================
+// FROST — RACHADURAS DE GELO
+// ==========================================
+
+const arenaIceCracks = new THREE.Group();
+
+const iceCrackMaterial = new THREE.LineBasicMaterial({
+
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.85
+
+});
+
+for (let i = 0; i < 45; i++) {
+
+    const points = [];
+
+    let x = (Math.random() - 0.5) * TABLE_WIDTH;
+    let z = (Math.random() - 0.5) * TABLE_LENGTH;
+
+    for (let j = 0; j < 6; j++) {
+
+        points.push(
+            new THREE.Vector3(
+                x,
+                TABLE_HEIGHT + 0.025,
+                z
+            )
+        );
+
+        x += (Math.random() - 0.5) * 0.65;
+        z += (Math.random() - 0.5) * 0.85;
+
+        x = Math.max(
+            -TABLE_WIDTH / 2 + 0.04,
+            Math.min(TABLE_WIDTH / 2 - 0.04, x)
+        );
+
+        z = Math.max(
+            -TABLE_LENGTH / 2 + 0.04,
+            Math.min(TABLE_LENGTH / 2 - 0.04, z)
+        );
+
+    }
+
+    const geometry =
+        new THREE.BufferGeometry().setFromPoints(points);
+
+    const crack = new THREE.Line(
+        geometry,
+        iceCrackMaterial
+    );
+
+    arenaIceCracks.add(crack);
+
+}
+
+arenaIceCracks.visible = false;
+
+scene.add(arenaIceCracks);
+// ==========================================
+// FROST — EXPLOSÃO DE CRISTAIS
+// ==========================================
+
+const arenaIceExplosion = new THREE.Group();
+
+const iceExplosionGeometry =
+    new THREE.OctahedronGeometry(0.09, 0);
+
+const iceExplosionMaterial =
+    new THREE.MeshBasicMaterial({
+
+        color: 0xcffafe,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false
+
+    });
+
+for (let i = 0; i < 60; i++) {
+
+    const shard = new THREE.Mesh(
+        iceExplosionGeometry,
+        iceExplosionMaterial
+    );
+
+    shard.userData.direction = new THREE.Vector3(
+
+        (Math.random() - 0.5) * 5,
+        Math.random() * 3 + 1,
+        (Math.random() - 0.5) * 7
+
+    );
+
+    shard.scale.set(0.7, 1.8, 0.7);
+
+    arenaIceExplosion.add(shard);
+
+}
+
+arenaIceExplosion.visible = false;
+
+scene.add(arenaIceExplosion);
+// ==========================================
+// FROST — NÉVOA CONGELANTE
+// ==========================================
+
+const arenaIceFog = new THREE.Group();
+
+const fogCanvas = document.createElement("canvas");
+
+fogCanvas.width = 128;
+fogCanvas.height = 128;
+
+const fogContext = fogCanvas.getContext("2d");
+
+const fogGradient = fogContext.createRadialGradient(
+    64, 64, 0,
+    64, 64, 64
+);
+
+fogGradient.addColorStop(0, "rgba(255,255,255,0.8)");
+fogGradient.addColorStop(0.4, "rgba(165,243,252,0.4)");
+fogGradient.addColorStop(1, "rgba(165,243,252,0)");
+
+fogContext.fillStyle = fogGradient;
+
+fogContext.fillRect(0, 0, 128, 128);
+
+const fogTexture = new THREE.CanvasTexture(fogCanvas);
+
+const iceFogMaterial = new THREE.SpriteMaterial({
+
+    map: fogTexture,
+    color: 0xcffafe,
+    transparent: true,
+    opacity: 0.35,
+    depthWrite: false
+
+});
+
+for (let i = 0; i < 24; i++) {
+
+    const fog = new THREE.Sprite(iceFogMaterial);
+
+    fog.scale.set(1.8, 0.65, 1);
+
+    fog.userData.baseX =
+        (Math.random() - 0.5) * TABLE_WIDTH * 0.85;
+
+    fog.userData.baseZ =
+        (Math.random() - 0.5) * TABLE_LENGTH * 0.85;
+
+    arenaIceFog.add(fog);
+
+}
+
+arenaIceFog.visible = false;
+
+scene.add(arenaIceFog);
+
+let arenaIceExplosionStart = -Infinity;
+
+const arenaIceExplosionOrigin = new THREE.Vector3();
+
+// CONTROLE DO EFEITO ELEMENTAL
+
+let arenaElementalUntil = 0;
+
+let arenaElementalPower = null;
+
+let arenaSpecialWasActive = false;
 // Estrutura inferior
 
 createBox(
@@ -809,7 +1147,7 @@ function createPaddle(color) {
         rubber.scale.z = 1.12;
 
         rubber.position.z = side * 0.055;
-
+rubber.userData.isRacketSurface = true;
         group.add(rubber);
 
     }
@@ -831,7 +1169,7 @@ function createPaddle(color) {
     );
 
     handle.position.y = -0.82;
-
+handle.userData.isRacketHandle = true;
     group.add(handle);
 
     group.traverse(object => {
@@ -844,13 +1182,403 @@ function createPaddle(color) {
         }
 
     });
+// GRUPO DE EFEITOS ELEMENTAIS
 
+const elementalEffects = new THREE.Group();
+
+elementalEffects.name = "elementalEffects";
+
+group.add(elementalEffects);
+
+group.userData.elementalEffects = elementalEffects;
+
+group.userData.racketId = null;
     scene.add(group);
 
     return group;
 
 }
+// ==========================================
+// PERSONALIZAÇÃO DAS RAQUETES 3D
+// ==========================================
+// ==========================================
+// FROST — EFEITOS PERMANENTES DE GELO
+// ==========================================
+// INFERNO — EFEITOS PERMANENTES DE FOGO
 
+function arenaCreateInfernoEffects(paddle) {
+
+    const effects = paddle.userData.elementalEffects;
+
+    if (!effects) return;
+
+    const geometry = new THREE.PlaneGeometry(2.1, 2.4);
+
+    const material = new THREE.ShaderMaterial({
+
+        uniforms: {
+            uTime: { value: 0 }
+        },
+
+        vertexShader: `
+            varying vec2 vUv;
+
+            void main() {
+                vUv = uv;
+
+                gl_Position = projectionMatrix *
+                    modelViewMatrix *
+                    vec4(position, 1.0);
+            }
+        `,
+
+        fragmentShader: `
+            uniform float uTime;
+            varying vec2 vUv;
+
+            void main() {
+
+                vec2 p = vUv * 2.0 - 1.0;
+
+                float t = uTime * 3.0;
+
+                p.x += sin(p.y * 9.0 - t) * 0.06;
+
+                float radius = length(
+                    vec2(p.x, p.y * 1.2)
+                );
+
+                float angle = atan(p.y, p.x);
+
+                float wave =
+                    sin(angle * 13.0 + t) * 0.06 +
+                    sin(angle * 21.0 - t * 1.5) * 0.04;
+
+                float outer = 0.78 + wave;
+
+                float flame =
+                    (1.0 - smoothstep(outer - 0.15, outer, radius)) *
+                    smoothstep(0.48, 0.58, radius);
+
+                float flicker =
+                    0.8 + sin(t * 2.0 + angle * 8.0) * 0.2;
+
+                vec3 red = vec3(1.0, 0.08, 0.0);
+                vec3 yellow = vec3(1.0, 0.85, 0.12);
+
+                vec3 color = mix(
+                    red,
+                    yellow,
+                    clamp(flame * flicker, 0.0, 1.0)
+                );
+
+                gl_FragColor = vec4(
+                    color,
+                    flame * flicker
+                );
+            }
+        `,
+
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending
+
+    });
+
+    const flames = new THREE.Mesh(
+        geometry,
+        material
+    );
+
+    flames.position.z = 0.09;
+
+    flames.onBeforeRender = function () {
+
+        material.uniforms.uTime.value =
+            performance.now() * 0.001;
+
+    };
+
+    effects.add(flames);
+    // BRASAS ANIMADAS DA INFERNO
+
+const emberGeometry = new THREE.SphereGeometry(
+    0.025, 6, 6
+);
+
+for (let i = 0; i < 30; i++) {
+
+    const emberMaterial = new THREE.MeshBasicMaterial({
+
+        color: i % 2 === 0
+            ? 0xff6600
+            : 0xffdd55,
+
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+
+    });
+
+    const ember = new THREE.Mesh(
+        emberGeometry,
+        emberMaterial
+    );
+
+    const offset = Math.random();
+    const originX = (Math.random() - 0.5) * 1.2;
+    const speed = 0.5 + Math.random() * 0.7;
+
+    ember.onBeforeRender = function () {
+
+        const time = performance.now() * 0.001;
+
+        const life = (time * speed + offset) % 1;
+
+        ember.position.set(
+
+            originX + Math.sin(time * 3 + i) * 0.15,
+
+            -0.4 + life * 1.8,
+
+            0.15
+
+        );
+
+        ember.material.opacity = 1 - life;
+
+        ember.scale.setScalar(
+            1 - life * 0.7
+        );
+
+    };
+
+    effects.add(ember);
+
+}
+
+}
+function arenaCreateFrostEffects(paddle) {
+
+    const effects = paddle.userData.elementalEffects;
+
+    if (!effects) return;
+
+    // MATERIAL DOS CRISTAIS
+
+    const iceMaterial = new THREE.MeshStandardMaterial({
+
+        color: 0x67e8f9,
+        emissive: 0x22d3ee,
+        emissiveIntensity: 0.9,
+        metalness: 0.35,
+        roughness: 0.15,
+        transparent: true,
+        opacity: 0.9
+
+    });
+
+    // CRISTAIS AO REDOR DA RAQUETE
+
+    const iceGeometry =
+        new THREE.OctahedronGeometry(0.11, 0);
+
+    for (let i = 0; i < 12; i++) {
+
+        const crystal = new THREE.Mesh(
+            iceGeometry,
+            iceMaterial
+        );
+
+        const angle = (i / 12) * Math.PI * 2;
+
+        crystal.position.set(
+
+            Math.cos(angle) * 0.65,
+            Math.sin(angle) * 0.72,
+            0
+
+        );
+
+        crystal.scale.set(0.65, 1.6, 0.65);
+
+        crystal.rotation.z =
+            angle - Math.PI / 2;
+
+        effects.add(crystal);
+
+    }
+
+    // ANEL DE ENERGIA CONGELANTE
+
+    const iceRing = new THREE.Mesh(
+
+        new THREE.TorusGeometry(
+            0.72,
+            0.018,
+            8,
+            48
+        ),
+
+        new THREE.MeshBasicMaterial({
+
+            color: 0xa5f3fc,
+            transparent: true,
+            opacity: 0.65
+
+        })
+
+    );
+
+    effects.add(iceRing);
+
+}
+function arenaApplyRacket(paddle, racketId) {
+
+    const racket = ARENA_RACKETS.find(
+        item => item.id === racketId
+    );
+
+    if (!paddle || !racket) return;
+
+    paddle.userData.racketId = racket.id;
+    // NOMES DOS PODERES ELEMENTAIS
+
+if (paddle === player) {
+
+    const powerNames = {
+
+        inferno: ["🔥 Fire Smash", "🔥 Fire Shield"],
+
+        thunder: ["⚡ Thunder Strike", "⚡ Electric Shield"],
+
+        frost: ["❄️ Ice Smash", "❄️ Frozen Shield"],
+
+        hurricane: ["🌪️ Tornado Smash", "🌪️ Wind Shield"],
+
+        shadow: ["🌑 Dark Strike", "🌑 Shadow Shield"],
+
+        solar: ["☀️ Solar Blast", "☀️ Solar Shield"],
+
+        magnetic: ["🧲 Magnetic Pulse", "🧲 Magnetic Field"],
+
+        crystal: ["💎 Crystal Smash", "💎 Crystal Shield"],
+
+        meteor: ["☄️ Meteor Impact", "☄️ Meteor Shield"],
+
+        gravity: ["🟣 Gravity Crush", "🟣 Gravity Field"]
+
+    };
+
+    const names = powerNames[racket.id] || ["", ""];
+
+    const attackName = document.getElementById(
+        "arenaAttackName"
+    );
+
+    const defenseName = document.getElementById(
+        "arenaDefenseName"
+    );
+
+    if (attackName) {
+        attackName.textContent = names[0];
+    }
+
+    if (defenseName) {
+        defenseName.textContent = names[1];
+    }
+
+    const panel = document.getElementById(
+        "arenaPowerPanel"
+    );
+
+    if (panel) {
+        panel.style.display = racket.power ? "" : "none";
+    }
+
+}
+    // LIMPAR EFEITOS DA RAQUETE ANTERIOR
+
+const effects = paddle.userData.elementalEffects;
+
+if (effects) {
+
+    const geometries = new Set();
+    const materials = new Set();
+
+    effects.traverse(object => {
+
+        if (object.geometry) {
+            geometries.add(object.geometry);
+        }
+
+        if (object.material) {
+            materials.add(object.material);
+        }
+
+    });
+
+    effects.clear();
+
+    geometries.forEach(item => item.dispose());
+    materials.forEach(item => item.dispose());
+
+    effects.rotation.set(0, 0, 0);
+
+}
+
+// APLICAR EFEITOS ELEMENTAIS
+
+if (racket.power === "gelo") {
+
+    arenaCreateFrostEffects(paddle);
+
+} else if (racket.power === "fogo") {
+
+    arenaCreateInfernoEffects(paddle);
+
+}
+
+    const special = racket.power !== null;
+
+    paddle.traverse(object => {
+
+        if (object.userData.isRacketSurface) {
+
+            object.material.color.setHex(racket.color);
+
+            object.material.emissive.setHex(
+                special ? racket.color : 0x000000
+            );
+
+            object.material.emissiveIntensity =
+                special ? 0.65 : 0;
+
+            object.material.metalness =
+                special ? 0.65 : 0.1;
+
+            object.material.roughness =
+                special ? 0.25 : 0.75;
+
+            object.material.needsUpdate = true;
+
+        }
+
+        if (object.userData.isRacketHandle) {
+
+            object.material.color.setHex(
+                special ? 0x171717 : 0xd5a66b
+            );
+
+            object.material.needsUpdate = true;
+
+        }
+
+    });
+
+}
 const player = createPaddle(0x22c55e);
 
 player.position.set(0, 2.7, 4.8);
@@ -981,11 +1709,78 @@ const enemyShield = createPowerShield(computer);
 // =============================================
 // ATUALIZAR EFEITOS ESPECIAIS
 // =============================================
+// ==========================================
+// ANIMAÇÃO PERMANENTE DAS RAQUETES ELEMENTAIS
+// ==========================================
 
+function arenaUpdateElementalEffects(now) {
+
+    [player, computer].forEach(paddle => {
+
+        const effects = paddle.userData.elementalEffects;
+
+        if (!effects) return;
+
+        const racket = ARENA_RACKETS.find(
+            item => item.id === paddle.userData.racketId
+        );
+
+        if (!racket || !racket.power) return;
+
+        // FROST — GELO
+
+        if (racket.power === "gelo") {
+
+            effects.rotation.z = now * 0.001;
+
+            effects.children.forEach((crystal, i) => {
+
+                if (i >= 12) return;
+
+                const angle =
+                    (i / 12) * Math.PI * 2;
+
+                const radius =
+                    0.68 + Math.sin(now * 0.003 + i) * 0.07;
+
+                crystal.position.x =
+                    Math.cos(angle) * radius;
+
+                crystal.position.y =
+                    Math.sin(angle) * radius;
+
+                crystal.position.z =
+                    Math.sin(now * 0.002 + i) * 0.12;
+
+                crystal.rotation.y = now * 0.002 + i;
+
+                crystal.material.emissiveIntensity =
+                    0.8 + Math.sin(now * 0.004) * 0.3;
+
+            });
+
+        }
+
+    });
+
+}
 function updatePowerEffects() {
 
     const now = performance.now();
+    arenaUpdateElementalEffects(now);
+// IDENTIFICAR A RAQUETE RESPONSÁVEL PELO ATAQUE
 
+const attackingPaddle =
+    lastHitter === "player" ? player : computer;
+
+const attackingRacket = ARENA_RACKETS.find(
+    racket => racket.id === attackingPaddle.userData.racketId
+);
+
+const elementalColor =
+    attackingRacket && attackingRacket.power
+        ? attackingRacket.color
+        : 0xff6600;
     fireAura.visible = fireActive;
     fireLight.visible = fireActive;
 
@@ -995,7 +1790,10 @@ function updatePowerEffects() {
             1 + Math.sin(now * 0.02) * 0.2
         );
 
-        ball.material.color.setHex(0xff6600);
+        ball.material.color.setHex(elementalColor);
+        fireAura.material.color.setHex(elementalColor);
+
+fireLight.color.setHex(elementalColor);
 
     } else {
 
@@ -1003,33 +1801,238 @@ function updatePowerEffects() {
 
     }
 
-    fireParticles.forEach((particle, i) => {
+    // ==========================================
+// RASTRO ELEMENTAL DA BOLA
+// ==========================================
+// ==========================================
+// TRANSFORMAÇÃO ELEMENTAL DA MESA
+// ==========================================
 
-        particle.visible = fireActive;
+if (fireActive && !arenaSpecialWasActive) {
 
-        if (!fireActive) return;
+    if (attackingRacket && attackingRacket.power) {
 
-        const distance = i * 0.025;
+        arenaElementalPower = attackingRacket.power;
 
-        particle.position.copy(ball.position);
+        arenaElementalUntil = now + 3000;
+        if (attackingRacket.power === "gelo") {
 
-        particle.position.x +=
-            (Math.random() - 0.5) * 0.35;
+    arenaIceExplosionStart = now;
 
-        particle.position.y +=
-            (Math.random() - 0.5) * 0.35;
+    arenaIceExplosionOrigin.copy(ball.position);
 
-        particle.position.z -=
-            Math.sign(velocity.z) * distance;
+}
 
-        particle.material.opacity =
-            1 - i / fireParticles.length;
+        arenaElementalSurface.material.color.setHex(
+            elementalColor
+        );
 
-        particle.scale.setScalar(
-            1 + Math.random() * 1.5
+        arenaElementalSurface.material.emissive.setHex(
+            elementalColor
+        );
+
+    }
+
+}
+
+arenaSpecialWasActive = fireActive;
+
+if (now < arenaElementalUntil && running && !finished) {
+
+    const remaining =
+        (arenaElementalUntil - now) / 3000;
+
+    arenaElementalSurface.visible = true;
+
+    arenaElementalSurface.material.opacity =
+        Math.min(0.85, remaining * 2);
+
+    arenaElementalSurface.material.emissiveIntensity =
+        0.8 + Math.sin(now * 0.008) * 0.3;
+
+    if (arenaElementalPower === "gelo") {
+
+        arenaElementalSurface.material.color.setHex(
+            0xcffafe
+        );
+
+        arenaElementalSurface.material.emissive.setHex(
+            0x67e8f9
+        );
+
+        arenaElementalSurface.material.roughness = 0.08;
+
+    } else {
+
+        arenaElementalSurface.material.roughness = 0.25;
+
+    }
+
+} else {
+
+    arenaElementalSurface.visible = false;
+
+    arenaElementalSurface.material.opacity = 0;
+
+    arenaElementalPower = null;
+
+}
+// EXIBIR RACHADURAS DURANTE O ICE SMASH
+
+arenaIceCracks.visible =
+    arenaElementalSurface.visible &&
+    arenaElementalPower === "gelo";
+
+if (arenaIceCracks.visible) {
+
+    iceCrackMaterial.opacity =
+        arenaElementalSurface.material.opacity *
+        (0.85 + Math.sin(now * 0.006) * 0.15);
+
+}
+// ANIMAR EXPLOSÃO DE CRISTAIS
+
+const iceExplosionTime =
+    (now - arenaIceExplosionStart) / 1000;
+
+arenaIceExplosion.visible =
+    iceExplosionTime >= 0 &&
+    iceExplosionTime < 1.5 &&
+    running &&
+    !paused &&
+    !finished;
+
+if (arenaIceExplosion.visible) {
+
+    iceExplosionMaterial.opacity =
+        1 - iceExplosionTime / 1.5;
+
+    arenaIceExplosion.children.forEach((shard, i) => {
+
+        shard.position.copy(arenaIceExplosionOrigin);
+
+        shard.position.addScaledVector(
+
+            shard.userData.direction,
+            iceExplosionTime
+
+        );
+
+        shard.position.y -=
+            1.5 * iceExplosionTime * iceExplosionTime;
+
+        shard.position.y = Math.max(
+            TABLE_HEIGHT + 0.03,
+            shard.position.y
+        );
+
+        shard.rotation.x = iceExplosionTime * 5 + i;
+
+        shard.rotation.z = iceExplosionTime * 4 + i;
+
+    });
+
+}
+// ANIMAR NÉVOA CONGELANTE
+
+arenaIceFog.visible =
+    arenaElementalSurface.visible &&
+    arenaElementalPower === "gelo";
+
+if (arenaIceFog.visible) {
+
+    iceFogMaterial.opacity =
+        arenaElementalSurface.material.opacity * 0.45;
+
+    arenaIceFog.children.forEach((fog, i) => {
+
+        fog.position.set(
+
+            fog.userData.baseX +
+                Math.sin(now * 0.001 + i) * 0.3,
+
+            TABLE_HEIGHT + 0.18 +
+                Math.sin(now * 0.002 + i) * 0.08,
+
+            fog.userData.baseZ +
+                Math.cos(now * 0.001 + i) * 0.3
+
         );
 
     });
+
+}
+const hasElement = Boolean(
+    attackingRacket && attackingRacket.power
+);
+
+const isIce = attackingRacket?.power === "gelo";
+
+const showTrail =
+    running && !paused && !finished &&
+    (hasElement || fireActive);
+
+fireParticles.forEach((particle, i) => {
+
+    particle.visible = showTrail;
+
+    if (!showTrail) return;
+
+    const intensity = fireActive ? 2.5 : 1;
+
+    const distance = i * 0.045 * intensity;
+
+    const spread = fireActive ? 0.65 : 0.22;
+
+    particle.position.copy(ball.position);
+
+    particle.position.x +=
+        Math.sin(now * 0.008 + i) * spread;
+
+    particle.position.y +=
+        Math.cos(now * 0.006 + i) * spread;
+
+    particle.position.z -=
+        Math.sign(velocity.z) * distance;
+
+    // COR DO ELEMENTO
+
+    if (isIce) {
+
+        particle.material.color.setHex(
+            i % 3 === 0
+                ? 0xffffff
+                : 0x67e8f9
+        );
+
+    } else {
+
+        particle.material.color.setHex(
+            elementalColor
+        );
+
+    }
+
+    // TRANSPARÊNCIA DO RASTRO
+
+    particle.material.opacity =
+        (1 - i / fireParticles.length) *
+        (fireActive ? 1 : 0.65);
+
+    // TAMANHO DAS PARTÍCULAS
+
+    particle.scale.setScalar(
+
+        (0.6 + Math.sin(now * 0.005 + i) * 0.3)
+        * intensity
+
+    );
+
+    particle.rotation.x = now * 0.002 + i;
+
+    particle.rotation.z = now * 0.003 + i;
+
+});
 
     if (now >= defenseUntil) {
 
@@ -1352,6 +2355,29 @@ const aiReactionTimes = {
 };
 
 function updateComputer(dt) {
+        // CONTROLE DO ADVERSÁRIO ONLINE
+
+    if (arenaMultiplayer.ativo) {
+
+        const remoto = arenaMultiplayer.adversario;
+
+        const suavidade = Math.min(1, dt * 18);
+
+        computer.position.x +=
+            (remoto.x - computer.position.x) *
+            suavidade;
+
+        computer.position.y +=
+            (remoto.y - computer.position.y) *
+            suavidade;
+
+        computer.position.z +=
+            (remoto.z - computer.position.z) *
+            suavidade;
+
+        return;
+
+    }
 
     const config = currentDifficulty;
 
@@ -2874,19 +3900,28 @@ let speed = clamp(
 
         lastHitter = "player";
 
-        if (fireArmed) {
+        const selectedRacket = ARENA_RACKETS.find(
+    racket => racket.id === arenaSelectedRacket
+);
 
-            specialAttack = true;
-            fireArmed = false;
+if (!selectedRacket || !selectedRacket.power) {
 
-        } else {
+    powerEnergy = 0;
+    fireArmed = false;
 
-            powerEnergy = Math.min(
-                POWER_MAX,
-                powerEnergy + POWER_GAIN
-            );
+} else if (fireArmed) {
 
-        }
+    specialAttack = true;
+    fireArmed = false;
+
+} else {
+
+    powerEnergy = Math.min(
+        POWER_MAX,
+        powerEnergy + POWER_GAIN
+    );
+
+}
 
     } else {
 
@@ -2896,20 +3931,46 @@ let speed = clamp(
 
         lastHitter = "computer";
 
+       if (arenaMultiplayer.ativo) {
+
+    // ADVERSÁRIO HUMANO
+
+    if (enemyFireArmed) {
+
+        specialAttack = true;
+
+        enemyFireArmed = false;
+
+    } else {
+
         enemyEnergy = Math.min(
             POWER_MAX,
             enemyEnergy + POWER_GAIN
         );
 
-        if (
-            enemyEnergy >= POWER_MAX &&
-            Math.random() < currentDifficulty.fireChance
-        ) {
+    }
 
-            specialAttack = true;
-            enemyEnergy = 0;
+} else {
 
-        }
+    // ADVERSÁRIO CONTROLADO PELA IA
+
+    enemyEnergy = Math.min(
+        POWER_MAX,
+        enemyEnergy + POWER_GAIN
+    );
+
+    if (
+        enemyEnergy >= POWER_MAX &&
+        Math.random() < currentDifficulty.fireChance
+    ) {
+
+        specialAttack = true;
+
+        enemyEnergy = 0;
+
+    }
+
+}
 
     }
 
@@ -3110,6 +4171,16 @@ function opponentOf(name) {
 // =============================================
 
 function updateBall(dt) {
+        // FÍSICA CENTRALIZADA NO HOST
+
+    if (
+        arenaMultiplayer.ativo &&
+        !arenaMultiplayer.host
+    ) {
+
+        return;
+
+    }
 
     const previousX = ball.position.x;
 const previousY = ball.position.y;
@@ -3602,15 +4673,24 @@ lastCountdownNumber = -1;
 
 updateDynamicCamera();
         powerEnergy = 0;
-    enemyEnergy = 0;
+enemyEnergy = 0;
 
-    fireArmed = false;
-    fireActive = false;
+fireArmed = false;
+enemyFireArmed = false;
 
-    defenseActive = false;
-    enemyDefenseActive = false;
+fireActive = false;
 
-    clearTimeout(powerAlertTimer);
+defenseActive = false;
+enemyDefenseActive = false;
+
+defenseUntil = 0;
+enemyDefenseUntil = 0;
+
+arenaMultiplayer.ultimoEnvio = 0;
+
+arenaMultiplayer.adversario.x = 0;
+arenaMultiplayer.adversario.y = 2.7;
+arenaMultiplayer.adversario.z = -4.8;
 
     document.getElementById("powerAlert")
         ?.classList.remove("visible");
@@ -3811,14 +4891,318 @@ if (playerScore >= WIN_SCORE) {
 // =============================================
 // ABRIR TREINAMENTO
 // =============================================
+// ==========================================
+// NAVEGAÇÃO — GALERIA DE RAQUETES
+// ==========================================
 
+const racketGalleryScreen =
+    document.getElementById("racketGalleryScreen");
+
+const racketGalleryButton =
+    document.getElementById("racketGalleryButton");
+
+const backFromRacketsButton =
+    document.getElementById("backFromRacketsButton");
+// ==========================================
+// CARREGAR CATÁLOGO DE RAQUETES
+// ==========================================
+
+let arenaUniqueWins = 0;
+// ==========================================
+// ATUALIZAR RAQUETE EQUIPADA
+// ==========================================
+// ==========================================
+// NOMES DOS PODERES ELEMENTAIS
+// ==========================================
+
+function arenaUpdatePowerNames() {
+
+    const racket = arenaGetSelectedRacket();
+
+    const powers = {
+
+        inferno: ["🔥 Fire Smash", "🔥 Fire Shield"],
+
+        thunder: ["⚡ Thunder Strike", "⚡ Electric Shield"],
+
+        frost: ["❄️ Ice Smash", "🧊 Ice Shield"],
+
+        hurricane: ["🌪️ Wind Strike", "🌪️ Wind Shield"],
+
+        shadow: ["🌑 Shadow Ball", "🌑 Shadow Shield"],
+
+        solar: ["☀️ Solar Blast", "☀️ Solar Shield"],
+
+        magnetic: ["🧲 Magnetic Curve", "🧲 Magnetic Shield"],
+
+        crystal: ["💎 Crystal Strike", "💎 Crystal Shield"],
+
+        meteor: ["☄️ Meteor Impact", "☄️ Meteor Shield"],
+
+        gravity: ["🌌 Gravity Ball", "🌌 Gravity Shield"]
+
+    };
+
+    const names = powers[racket.name.toLowerCase()] ||
+        ["Sem ataque especial", "Sem defesa especial"];
+
+    const attack = document.getElementById("arenaAttackName");
+
+    const defense = document.getElementById("arenaDefenseName");
+
+    if (attack) attack.textContent = names[0];
+
+    if (defense) defense.textContent = names[1];
+
+}
+function arenaUpdateEquippedRacket() {
+arenaUpdatePowerNames();
+    const racket = arenaGetSelectedRacket();
+
+    document.getElementById(
+        "equippedRacketName"
+    ).textContent = racket.name;
+
+    document.getElementById(
+        "equippedRacketPower"
+    ).textContent = racket.power
+        ? "⚡ Poder: " + racket.power.toUpperCase()
+        : "Raquete clássica";
+
+    const preview = document.getElementById(
+        "equippedRacketPreview"
+    );
+
+    const color =
+        "#" + racket.color.toString(16).padStart(6, "0");
+
+    preview.innerHTML = `
+
+        <div class="equipped-racket-model
+            ${racket.power ? "special" : ""}">
+
+            <div class="racket-preview
+                power-${racket.power || "classico"}">
+
+                <div class="racket-aura"></div>
+
+                <div class="racket-particles"></div>
+
+                <div style="
+                    width: 75px;
+                    height: 90px;
+                    background: ${color};
+                    border: 4px solid #cbd5e1;
+                    border-radius: 50% 50% 40% 40%;
+                    position: relative;
+                    box-shadow: 0 0 20px ${color}88;
+                    z-index: 2;
+                ">
+
+                    <div style="
+                        position: absolute;
+                        width: 20px;
+                        height: 35px;
+                        background: #8b5e3c;
+                        bottom: -30px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        border-radius: 4px;
+                    "></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+
+    const panel = preview.closest(
+        ".equipped-racket-panel"
+    );
+
+    if (panel) {
+
+        panel.style.borderColor = color;
+
+        panel.style.background = `
+            radial-gradient(
+                ellipse at center,
+                ${color}33,
+                #0f172a 75%
+            )
+        `;
+
+        panel.style.boxShadow =
+            "0 0 25px " + color + "33";
+
+    }
+
+}
+function arenaRenderRackets() {
+
+    const classicGrid =
+        document.getElementById("classicRacketsGrid");
+
+    const specialGrid =
+        document.getElementById("specialRacketsGrid");
+
+    classicGrid.innerHTML = "";
+    specialGrid.innerHTML = "";
+
+    ARENA_RACKETS.forEach(racket => {
+
+        const special = racket.power !== null;
+
+        const locked =
+    special && arenaUniqueWins < ARENA_UNLOCK_WINS;
+
+const trainingOnly = locked;
+
+        const selected =
+            racket.id === arenaSelectedRacket;
+
+        const color =
+            "#" + racket.color.toString(16).padStart(6, "0");
+
+        const card = document.createElement("div");
+
+        card.className = "racket-card";
+card.dataset.racket = racket.id;
+
+card.dataset.power = racket.power || "classico";
+        if (special) card.classList.add("special");
+
+        if (locked) card.classList.add("locked");
+
+        if (selected) card.classList.add("selected");
+
+        card.innerHTML = `
+
+           <div class="racket-preview power-${racket.power || "classico"}">
+
+    <div class="racket-aura"></div>
+
+    <div class="racket-particles"></div>
+
+                <div style="
+                    width: 75px;
+                    height: 90px;
+                    background: ${color};
+                    border-radius: 50% 50% 40% 40%;
+                    border: 4px solid #cbd5e1;
+                    position: relative;
+                    box-shadow: 0 0 20px ${color}55;
+                ">
+
+                    <div style="
+                        position: absolute;
+                        width: 20px;
+                        height: 35px;
+                        background: #8b5e3c;
+                        bottom: -30px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        border-radius: 4px;
+                    "></div>
+
+                </div>
+
+            </div>
+
+            <h3>${racket.name}</h3>
+
+            <p>
+                ${special
+                    ? "⚡ " + racket.power.toUpperCase()
+                    : "Raquete clássica"}
+            </p>
+
+            <button
+                type="button"
+                class="racket-equip-button"
+                ${selected ? "disabled" : ""}
+            >
+
+                ${selected
+    ? "✓ EQUIPADA"
+    : locked
+        ? "EQUIPAR PARA TREINO"
+        : "EQUIPAR"}
+
+            </button>
+
+        `;
+// EQUIPAR RAQUETE SELECIONADA
+
+const equipButton =
+    card.querySelector(".racket-equip-button");
+
+equipButton.addEventListener("click", () => {
+
+
+
+    arenaSelectedRacket = racket.id;
+
+    arenaApplyRacket(player, racket.id);
+
+    arenaUpdateEquippedRacket();
+
+    arenaRenderRackets();
+
+    document.getElementById(
+        "racketGalleryFeedback"
+    ).textContent =
+        "✓ " + racket.name + " equipada com sucesso!";
+
+});
+        if (special) {
+
+            specialGrid.appendChild(card);
+
+        } else {
+
+            classicGrid.appendChild(card);
+
+        }
+
+    });
+
+}
+// ABRIR GALERIA
+
+racketGalleryButton.addEventListener("click", () => {
+
+    mainMenu.classList.remove("active");
+
+    racketGalleryScreen.classList.add("active");
+    arenaRenderRackets();
+arenaUpdateEquippedRacket();
+});
+
+// VOLTAR AO MENU PRINCIPAL
+
+backFromRacketsButton.addEventListener("click", () => {
+
+    racketGalleryScreen.classList.remove("active");
+
+    mainMenu.classList.add("active");
+
+});
 soloButton.addEventListener("click", () => {
+        arenaMultiplayer.ativo = false;
+
+    WIN_SCORE = 10;
+
+    startButton.disabled = false;
 
     mainMenu.classList.remove("active");
 
     gameScreen.classList.add("active");
 
     prepareMatch();
+    arenaApplyRacket(player, arenaSelectedRacket);
 
     overlayTitle.textContent =
         "TABLE TENNIS 3D";
@@ -3841,6 +5225,8 @@ if (elapsedTime === 0) {
 
 }
 startButton.addEventListener("click", () => {
+
+    if (arenaMultiplayer.ativo) return;
 
     if (!paused) {
 
@@ -3865,6 +5251,7 @@ startButton.addEventListener("click", () => {
 // =============================================
 
 function pauseMatch() {
+        if (arenaMultiplayer.ativo) return;
     pauseArenaAudio();
 
     if (!running || finished || paused) return;
@@ -3886,6 +5273,7 @@ function pauseMatch() {
 }
 
 pauseButton.addEventListener("click", () => {
+        if (arenaMultiplayer.ativo) return;
 
     if (paused) {
 
@@ -3921,6 +5309,25 @@ document.addEventListener(
 // =============================================
 
 exitButton.addEventListener("click", () => {
+        if (arenaMultiplayer.ativo) {
+
+        if (!finished) {
+
+            alert(
+                "Aguarde o encerramento da partida online."
+            );
+
+        } else {
+
+            alert(
+                "Aguarde a confirmação do resultado."
+            );
+
+        }
+
+        return;
+
+    }
     if ("speechSynthesis" in window) {
 
         speechSynthesis.cancel();
