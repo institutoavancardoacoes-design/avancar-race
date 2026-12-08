@@ -1,728 +1,423 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>AVANÇAR RACE | Instituto Avançar</title>
+    <title>Avançar Jogos | Instituto Avançar</title>
 
-  <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-  <style>
+        :root {
+            --verde: #4ade80;
+            --fundo: #080e0b;
+            --texto: #ffffff;
+            --cinza: #94a39b;
+        }
 
-    .room-input {
-      display: block;
-      width: 100%;
-      max-width: 380px;
-      margin: 12px auto;
-      padding: 14px;
-      border: 2px solid #b6ddba;
-      border-radius: 12px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-    }
+        body {
+            font-family: Arial, sans-serif;
+            background: radial-gradient(
+                ellipse at top,
+                #153b24,
+                #080e0b 65%
+            );
+            color: var(--texto);
+            min-height: 100vh;
+        }
 
-    .waiting-box {
-      max-width: 800px;
-      margin: 35px auto;
-      padding: 35px;
-      background: white;
-      border-radius: 22px;
-      text-align: center;
-      box-shadow: 0 10px 35px #0001;
-    }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 22px 6%;
+            border-bottom: 1px solid #ffffff15;
+        }
 
-    .waiting-code {
-      font-size: 42px;
-      font-weight: 900;
-      color: #168a18;
-      letter-spacing: 7px;
-    }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
 
-    .waiting-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin: 22px 0;
-    }
+        .brand img {
+            width: 65px;
+            background: white;
+            padding: 6px;
+            border-radius: 12px;
+        }
 
-    .waiting-person {
-      padding: 12px;
-      border-radius: 12px;
-      background: #edf9ee;
-      font-weight: 800;
-    }
+        .brand small {
+            color: var(--cinza);
+            font-size: 10px;
+            letter-spacing: 3px;
+        }
 
-    .game-message {
-      color: #146c25;
-      font-weight: 800;
-      text-align: center;
-      margin: 12px;
-    }
+        .brand h1 {
+            font-size: 24px;
+            letter-spacing: 2px;
+        }
 
-    /* ==========================================
-       AVANÇAR RACE 6.0
-       BOTÕES DE ACESSO
-    ========================================== */
+        .brand strong {
+            color: var(--verde);
+        }
 
-    .access-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      width: 100%;
-      max-width: 380px;
-      margin: 28px auto 0;
-    }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
 
-    .access-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 16px 20px;
-      border: 2px solid transparent;
-      border-radius: 14px;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 800;
-      text-decoration: none;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
+        nav a {
+            color: var(--cinza);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
 
-    .access-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px #0002;
-    }
+        nav a:hover {
+            color: var(--verde);
+        }
 
-    .access-btn:active {
-      transform: translateY(0);
-    }
+        main {
+            max-width: 1250px;
+            margin: auto;
+            padding: 65px 25px;
+        }
 
-    .access-btn:focus-visible {
-      outline: 3px solid #86efac;
-      outline-offset: 3px;
-    }
+        .hero {
+            text-align: center;
+            margin-bottom: 55px;
+        }
 
-    .student-btn {
-      background: #15803d;
-      color: white;
-    }
+        .hero-label {
+            display: inline-block;
+            color: var(--verde);
+            border: 1px solid #4ade8040;
+            background: #4ade8010;
+            padding: 9px 18px;
+            border-radius: 30px;
+            font-size: 11px;
+            letter-spacing: 3px;
+        }
 
-    .register-btn {
-      background: #dcfce7;
-      color: #166534;
-      border-color: #86efac;
-    }
+        .hero h2 {
+            font-size: clamp(38px, 7vw, 75px);
+            margin: 24px 0 15px;
+            font-weight: 900;
+            letter-spacing: -2px;
+        }
 
-    .visitor-btn {
-      background: white;
-      color: #166534;
-      border-color: #16a34a;
-    }
+        .hero h2 span {
+            color: var(--verde);
+        }
 
-    .teacher-btn {
-      background: #14532d;
-      color: white;
-    }
+        .hero p {
+            color: var(--cinza);
+            font-size: 17px;
+            line-height: 1.7;
+        }
 
-    .access-description {
-      margin-top: 18px;
-      font-size: 13px;
-      color: #64748b;
-      line-height: 1.6;
-      text-align: center;
-    }
+        .games {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+        }
 
-    .version-label {
-      display: inline-block;
-      margin-top: 18px;
-      padding: 6px 14px;
-      border-radius: 30px;
-      background: #edf9ee;
-      color: #166534;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
+        .game-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 1px solid #ffffff20;
+            background: #101a14;
+            transition: 0.3s;
+        }
 
-    @media (max-width: 480px) {
+        .game-card:hover {
+            transform: translateY(-7px);
+            border-color: var(--verde);
+            box-shadow: 0 15px 50px #4ade8015;
+        }
 
-      .access-btn {
-        font-size: 13px;
-        padding: 14px;
-      }
+        .game-cover {
+            height: 230px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-size: 90px;
+        }
 
-      .access-buttons {
-        gap: 10px;
-      }
+        .race-cover {
+            background: radial-gradient(
+                circle,
+                #327d36,
+                #102918
+            );
+        }
 
-      .waiting-box {
-        padding: 20px;
-      }
+        .arena-cover {
+            background: radial-gradient(
+                circle,
+                #174e68,
+                #0a1b28
+            );
+        }
 
-    }
+        .badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 13px;
+            background: #0008;
+            border: 1px solid #ffffff25;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
 
-  </style>
+        .game-info {
+            padding: 30px;
+        }
+
+        .category {
+            color: var(--verde);
+            font-size: 11px;
+            letter-spacing: 3px;
+            font-weight: bold;
+        }
+
+        .game-info h3 {
+            font-size: 32px;
+            margin: 14px 0;
+        }
+
+        .game-info p {
+            color: var(--cinza);
+            line-height: 1.7;
+            font-size: 14px;
+            min-height: 72px;
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 22px 0;
+        }
+
+        .features span {
+            padding: 7px 12px;
+            background: #ffffff08;
+            border: 1px solid #ffffff15;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        .play-btn {
+            display: block;
+            background: var(--verde);
+            color: #07150c;
+            text-align: center;
+            padding: 17px;
+            border-radius: 10px;
+            font-weight: 900;
+            text-decoration: none;
+            letter-spacing: 2px;
+            transition: 0.2s;
+        }
+
+        .play-btn:hover {
+            background: white;
+        }
+
+        a:focus-visible {
+            outline: 3px solid white;
+            outline-offset: 4px;
+        }
+
+        footer {
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #ffffff15;
+            color: var(--cinza);
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 750px) {
+            .games {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                justify-content: center;
+            }
+
+            main {
+                padding: 40px 18px;
+            }
+
+            .game-cover {
+                height: 190px;
+            }
+
+            .game-info {
+                padding: 22px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-  <!-- ==========================================
-       CABEÇALHO
-  ========================================== -->
+    <header>
 
-  <header class="header">
-
-    <div class="brand">
-
-      <img
-        src="logo-avancar.png"
-        alt="Instituto Avançar"
-      >
-
-      <div>
-        <span>INSTITUTO AVANÇAR APRESENTA</span>
-
-        <h1>
-          AVANÇAR <strong>RACE</strong>
-        </h1>
-      </div>
-
-    </div>
-
-    <div class="header-badge">
-      🏆 CAMPEONATO DE DIGITAÇÃO
-    </div>
-
-  </header>
-
-  <main>
-
-    <!-- ==========================================
-         TELA INICIAL
-    ========================================== -->
-
-    <section id="home" class="screen active">
-
-      <div class="hero">
-
-        <div class="hero-label">
-          🚀 APRENDA • DIGITE • ACELERE
-        </div>
-
-        <h2>
-          SUA VELOCIDADE<br>
-          <span>FAZ A DIFERENÇA!</span>
-        </h2>
-
-        <p>
-          Escolha seu animal, prepare seus dedos
-          e dispute uma corrida cheia de diversão!
-        </p>
-
-        <div class="hero-animals">
-          🦁 🐯 🐰 🦊 🐼 🐻
-        </div>
-
-        <!-- ACESSOS DO SISTEMA -->
-
-        <div class="access-buttons">
-
-          <a
-            href="login.html"
-            class="access-btn student-btn"
-          >
-            👤 ENTRAR COMO ALUNO
-          </a>
-
-          <a
-            href="cadastro.html"
-            class="access-btn register-btn"
-          >
-            📝 CRIAR MINHA CONTA
-          </a>
-
-          <button
-            type="button"
-            class="access-btn visitor-btn"
-            onclick="showScreen('setup')"
-          >
-            🏁 ACESSAR CORRIDA
-          </button>
-
-          <a
-            href="professor.html"
-            class="access-btn teacher-btn"
-          >
-            👨‍🏫 ÁREA DO PROFESSOR
-          </a>
-
-        </div>
-
-        <div class="access-description">
-          Entre na sua conta para acompanhar seu
-          desempenho, evolução e classificação.
-        </div>
-
-        <div class="version-label">
-          AVANÇAR RACE 6.0
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- ==========================================
-         ENTRADA DOS ALUNOS
-    ========================================== -->
-
-    <section id="setup" class="screen">
-
-      <div class="setup-card">
-
-        <div class="section-label">
-          PREPARE-SE PARA A CORRIDA
-        </div>
-
-        <h2>Escolha seu competidor!</h2>
-
-        <p>
-          Peça ao professor o código da sala.
-          Digite seu nome e escolha um animal disponível.
-        </p>
-
-        <input
-          id="roomCodeInput"
-          class="room-input"
-          placeholder="CÓDIGO DA SALA"
-          maxlength="6"
-          autocomplete="off"
-          aria-label="Código da sala"
-        >
-
-        <input
-          id="playerName"
-          type="text"
-          placeholder="Digite seu nome"
-          maxlength="20"
-          autocomplete="off"
-          aria-label="Nome do jogador"
-        >
-
-        <h3>ESCOLHA SEU ANIMAL</h3>
-
-        <div
-          id="characters"
-          class="characters"
-        ></div>
-
-        <button
-          id="joinBtn"
-          class="primary-btn"
-          onclick="startGame()"
-        >
-          🚀 ENTRAR NA SALA
-        </button>
-
-        <p
-          id="setupMessage"
-          class="game-message"
-          role="status"
-        ></p>
-
-        <button
-          type="button"
-          class="access-btn visitor-btn"
-          onclick="showScreen('home')"
-          style="max-width: 380px; margin: 15px auto 0;"
-        >
-          ← VOLTAR AO INÍCIO
-        </button>
-
-      </div>
-
-    </section>
-
-    <!-- ==========================================
-         SALA DE ESPERA
-    ========================================== -->
-
-    <section id="waiting" class="screen">
-
-      <div class="waiting-box">
-
-        <div class="section-label">
-          SALA DE ESPERA
-        </div>
-
-        <h2>⏳ AGUARDANDO O PROFESSOR</h2>
-
-        <p>Código da corrida:</p>
-
-        <div
-          id="waitingCode"
-          class="waiting-code"
-        >
-          ------
-        </div>
-
-        <p
-          id="waitingStatus"
-          class="game-message"
-        >
-          Aguardando a largada...
-        </p>
-
-        <h3>
-          👥 Participantes
-
-          <span id="waitingCount">
-            0/12
-          </span>
-        </h3>
-
-        <div
-          id="waitingPlayers"
-          class="waiting-list"
-        ></div>
-
-        <p>
-          Não feche esta página.
-          O professor iniciará a corrida para todos.
-        </p>
-
-      </div>
-
-    </section>
-
-    <!-- ==========================================
-         CORRIDA
-    ========================================== -->
-
-    <section id="race" class="screen">
-
-      <div class="game-header">
-
-        <div>
-
-          <span class="section-label">
-            CORRIDA EM ANDAMENTO
-          </span>
-
-          <h2>🏁 AVANÇAR RACE</h2>
-
-        </div>
-
-        <div class="game-stats">
-
-          <div>
-            <span>TEMPO</span>
-            <strong id="timer">00:00</strong>
-          </div>
-
-          <div>
-            <span>PROGRESSO</span>
-            <strong id="progress">0%</strong>
-          </div>
-
-          <div>
-            <span>PRECISÃO</span>
-            <strong id="accuracy">100%</strong>
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- ==========================================
-           CENÁRIO
-      ========================================== -->
-
-      <div class="race-world">
-
-        <div class="scenery-top">
-
-          <span>
-            🌳 🌿 🌴 🌳 🌿 🌴 🌳 🌿 🌴
-          </span>
-
-        </div>
-
-        <div class="billboards">
-
-          <div class="billboard">
+        <div class="brand">
 
             <img
-              src="logo-avancar.png"
-              alt="Instituto Avançar"
+                src="logo-avancar.png"
+                alt="Instituto Avançar"
             >
 
-          </div>
-
-          <div class="billboard text-board">
-            🚀 FORTALECENDO TALENTOS
-          </div>
-
-          <div class="billboard text-board">
-            🏆 CONSTRUINDO LEGADOS
-          </div>
-
-        </div>
-
-        <div class="track-container">
-
-          <div class="track-perspective">
-
-            <div
-              id="track"
-              class="track"
-            ></div>
-
-          </div>
-
-        </div>
-
-        <div class="scenery-bottom">
-          🌿 🌳 🌱 🌴 🌿 🌳 🌱 🌴 🌿
-        </div>
-
-      </div>
-
-      <!-- ==========================================
-           MODO COMPETIÇÃO
-      ========================================== -->
-
-      <section
-        id="competitionPanel"
-        class="competition-panel hidden"
-      >
-
-        <div class="competition-heading">
-
-          <div>
-
-            <span>🔥 MODO COMPETIÇÃO</span>
-
-            <h3>DESAFIO DOS CAMPEÕES</h3>
-
-          </div>
-
-          <strong id="competitionPoints">
-            💎 0 PONTOS
-          </strong>
-
-        </div>
-
-        <div class="competition-grid">
-
-          <div class="competition-card">
-
-            <span>🔥 COMBO</span>
-
-            <strong id="comboCount">
-              0x
-            </strong>
-
-            <small>
-              Acerte caracteres consecutivos
-            </small>
-
-          </div>
-
-          <div class="competition-card">
-
-            <span>⚡ ENERGIA TURBO</span>
-
-            <div class="turbo-bar">
-
-              <div
-                id="turboFill"
-                class="turbo-fill"
-              ></div>
-
+            <div>
+                <small>INSTITUTO AVANÇAR</small>
+                <h1>AVANÇAR <strong>JOGOS</strong></h1>
             </div>
 
-            <small id="turboStatus">
-              Carregando energia...
-            </small>
-
-          </div>
-
-          <div class="competition-card">
-
-            <span>🎯 DESAFIO ATUAL</span>
-
-            <strong id="challengeTitle">
-              Prepare-se!
-            </strong>
-
-            <small id="challengeDescription">
-              Aguarde a largada.
-            </small>
-
-          </div>
-
         </div>
 
-      </section>
+        <nav>
+            <a href="login.html">ENTRAR</a>
+            <a href="cadastro.html">CADASTRAR</a>
+            <a href="professor.html">PROFESSOR</a>
+        </nav>
 
-      <!-- ==========================================
-           DIGITAÇÃO
-      ========================================== -->
+    </header>
 
-      <div class="typing-card">
+    <main>
 
-        <div class="typing-top">
+        <section class="hero">
 
-          <span>
-            ⌨️ DIGITE O TEXTO PARA CORRER
-          </span>
+            <div class="hero-label">
+                PLATAFORMA OFICIAL DE JOGOS
+            </div>
 
-          <strong id="typingStatus">
-            AGUARDANDO LARGADA
-          </strong>
+            <h2>
+                SUPERE SEUS<br>
+                <span>LIMITES.</span>
+            </h2>
 
-        </div>
+            <p>
+                Aprenda, desenvolva suas habilidades e divirta-se.
+                <br>
+                Escolha seu próximo desafio.
+            </p>
 
-        <div
-          id="textDisplay"
-          class="text-display"
-        ></div>
+        </section>
 
-        <textarea
-          id="typingInput"
-          placeholder="Comece a digitar aqui..."
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          disabled
-        ></textarea>
+        <section class="games">
 
-        <div class="typing-footer">
+            <!-- AVANÇAR RACE -->
 
-          <div>
-            ⚡ <strong id="speed">0</strong> PPM
-          </div>
+            <article class="game-card">
 
-          <div>
-            ✅ <strong id="correctChars">0</strong> caracteres
-          </div>
+                <div class="game-cover race-cover">
 
-          <div>
-            🎯 <strong id="errors">0</strong> erros
-          </div>
+                    <span class="badge">
+                        COMPETIÇÃO
+                    </span>
 
-        </div>
+                    🏁
 
-        <p
-          id="raceMessage"
-          class="game-message"
-        ></p>
+                </div>
 
-      </div>
+                <div class="game-info">
 
-      <!-- ==========================================
-           RANKING DA CORRIDA
-      ========================================== -->
+                    <span class="category">
+                        VELOCIDADE E PRECISÃO
+                    </span>
 
-      <div class="ranking-card">
+                    <h3>Avançar Race</h3>
 
-        <h3>🏆 CLASSIFICAÇÃO</h3>
+                    <p>
+                        Escolha seu competidor, desafie seus colegas
+                        e desenvolva suas habilidades de digitação
+                        em corridas emocionantes.
+                    </p>
 
-        <div id="ranking"></div>
+                    <div class="features">
+                        <span>Digitação</span>
+                        <span>Multiplayer</span>
+                        <span>Ranking</span>
+                    </div>
 
-      </div>
+                    <a href="race.html" class="play-btn">
+                        JOGAR AGORA →
+                    </a>
 
-    </section>
+                </div>
 
-    <!-- ==========================================
-         RESULTADO FINAL
-    ========================================== -->
+            </article>
 
-    <section id="result" class="screen">
+            <!-- MOUSE ARENA -->
 
-      <div class="result-card">
+            <article class="game-card">
 
-        <div class="trophy">
-          🏆
-        </div>
+                <div class="game-cover arena-cover">
 
-        <h2>CORRIDA FINALIZADA!</h2>
+                    <span class="badge">
+                        ARENA 3D
+                    </span>
 
-        <div id="winner"></div>
+                    🏓
 
-        <button
-          class="primary-btn"
-          onclick="location.reload()"
-        >
-          🔄 JOGAR NOVAMENTE
-        </button>
+                </div>
 
-        <div class="access-buttons">
+                <div class="game-info">
 
-          <a
-            href="aluno.html"
-            class="access-btn student-btn"
-          >
-            📊 MEU DESEMPENHO
-          </a>
+                    <span class="category">
+                        REFLEXOS E COORDENAÇÃO
+                    </span>
 
-          <a
-            href="index.html"
-            class="access-btn visitor-btn"
-          >
-            🏠 VOLTAR AO INÍCIO
-          </a>
+                    <h3>Mouse Arena</h3>
 
-        </div>
+                    <p>
+                        Domine os movimentos do mouse,
+                        aperfeiçoe seus reflexos e desenvolva
+                        suas habilidades no tênis de mesa 3D.
+                    </p>
 
-      </div>
+                    <div class="features">
+                        <span>Gráficos 3D</span>
+                        <span>Reflexos</span>
+                        <span>Treinamento</span>
+                    </div>
 
-    </section>
+                    <a href="mouse-arena.html" class="play-btn">
+                        JOGAR AGORA →
+                    </a>
 
-  </main>
+                </div>
 
-  <!-- ==========================================
-       CONTAGEM REGRESSIVA
-  ========================================== -->
+            </article>
 
-  <div
-    id="countdown"
-    class="countdown hidden"
-  >
+        </section>
 
-    <img
-      src="logo-avancar.png"
-      alt="Instituto Avançar"
-    >
+    </main>
 
-    <div id="countdownNumber">
-      3
-    </div>
-
-    <h2>PREPARE-SE PARA AVANÇAR! 🚀</h2>
-
-  </div>
-
-  <!-- ==========================================
-       SUPABASE
-  ========================================== -->
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-
-  <script src="supabase-config.js"></script>
-
-  <!-- ==========================================
-       MOTOR DO JOGO
-  ========================================== -->
-
-  <script src="script.js"></script>
+    <footer>
+        INSTITUTO AVANÇAR — FORTALECENDO TALENTOS,
+        CONSTRUINDO LEGADOS.
+    </footer>
 
 </body>
 </html>

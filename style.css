@@ -1611,3 +1611,65 @@ body:is(
 ) :is(.scenery-top, .scenery-bottom) {
     color: transparent;
 }
+/* =========================================
+   PAINEL DE ÁUDIO
+========================================= */
+
+.arena-audio-panel {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    padding: 10px 16px;
+    margin-bottom: 8px;
+
+    background: #0c2418;
+    border: 1px solid #234d35;
+    border-radius: 10px;
+
+}
+
+.audio-control {
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+}
+
+.audio-control label {
+
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+
+}
+
+.audio-control input {
+
+    width: 85px;
+    accent-color: #22c55e;
+    cursor: pointer;
+
+}
+
+#muteArenaButton {
+
+    background: #14532d;
+    color: #ffffff;
+    border: 1px solid #22c55e;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+
+}
+
+#muteArenaButton:hover {
+
+    background: #166534;
+
+}

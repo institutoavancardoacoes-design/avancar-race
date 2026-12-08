@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Avançar Mouse Arena</title>
+
+    <link rel="stylesheet" href="mouse-arena.css">
+</head>
+
+<body>
+
+    <header class="header">
+
+        <div class="brand">
+
+            <img src="logo-avancar.png"
+                 alt="Instituto Avançar">
+
+            <div>
+                <h1>AVANÇAR MOUSE ARENA</h1>
+                <p>Precisão. Velocidade. Controle.</p>
+            </div>
+
+        </div>
+
+        <a href="index.html" class="back-button">
+            ← Voltar aos jogos
+        </a>
+
+    </header>
+
+    <main class="container">
+
+        <!-- MENU PRINCIPAL -->
+
+        <section id="mainMenu" class="screen active">
+
+            <div class="hero">
+
+                <span class="badge">
+                    INSTITUTO AVANÇAR GAMING
+                </span>
+
+                <h2>DOMINE O MOUSE.</h2>
+
+                <p>
+                    Desenvolva sua precisão, velocidade
+                    e coordenação motora.
+                </p>
+
+            </div>
+
+            <div class="difficulty-selector">
+
+    <label for="arenaDifficulty">
+        NÍVEL DE DIFICULDADE
+    </label>
+
+    <select id="arenaDifficulty">
+
+        <option value="beginner">
+            🟢 Iniciante
+        </option>
+
+        <option value="intermediate" selected>
+            🔵 Intermediário
+        </option>
+
+        <option value="advanced">
+            🟠 Avançado
+        </option>
+
+        <option value="professional">
+            🔴 Profissional
+        </option>
+
+        <option value="legendary">
+            🟣 Lendário
+        </option>
+
+    </select>
+
+</div>
+
+<div class="game-modes">
+
+    <button id="soloButton" class="mode-card">
+
+                    <span class="mode-icon">🏓</span>
+
+                    <h3>TREINAMENTO</h3>
+
+                    <p>Jogue contra o computador.</p>
+
+                    <span class="mode-action">
+                        JOGAR AGORA
+                    </span>
+
+                </button>
+
+                <button id="multiplayerButton"
+        class="mode-card">
+
+                    <span class="mode-icon">⚔️</span>
+
+                    <h3>MULTIPLAYER</h3>
+
+                    <p>Desafie outro aluno em tempo real.</p>
+
+                    <span class="mode-action">
+                       ENTRAR NA SALA
+                    </span>
+
+                </button>
+<!-- MODO COMPETIÇÃO -->
+
+<button id="competitionButton"
+        class="mode-card"
+        type="button">
+
+    <span class="mode-icon">🏆</span>
+
+    <h3>COMPETIÇÃO</h3>
+
+    <p>
+        Dispute campeonatos e conquiste
+        o primeiro lugar da sua turma.
+    </p>
+
+    <span class="mode-action">
+        PARTICIPAR
+    </span>
+
+</button>
+                <button id="teacherArenaButton"
+        class="mode-card"
+        hidden
+        style="display: none;">
+
+    <span class="mode-icon">🎮</span>
+
+    <h3>PAINEL DO PROFESSOR</h3>
+
+    <p>Crie salas, organize campeonatos
+       e acompanhe seus alunos.</p>
+
+    <span class="mode-action">
+        GERENCIAR ARENA
+    </span>
+
+</button>
+
+            </div>
+
+        </section>
+<!-- ENTRADA MULTIPLAYER -->
+
+<section id="joinRoomScreen" class="screen">
+
+    <div class="arena-room-container">
+
+        <button id="backFromJoinButton"
+                class="back-button"
+                type="button">
+            ← Voltar ao menu
+        </button>
+
+        <div class="arena-room-heading">
+
+            <span class="badge">
+                AVANÇAR MOUSE ARENA ONLINE
+            </span>
+
+            <h2 id="joinRoomTitle">
+                ENTRAR NA SALA
+            </h2>
+
+            <p>
+                Digite o código disponibilizado
+                pelo seu professor.
+            </p>
+
+        </div>
+
+        <div class="arena-join-card">
+
+            <span class="arena-room-icon">
+                🎮
+            </span>
+
+            <label for="arenaRoomCode">
+                CÓDIGO DA SALA
+            </label>
+
+            <input
+                id="arenaRoomCode"
+                type="text"
+                placeholder="XXXXXXXX"
+                maxlength="8"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+            >
+
+            <button id="joinArenaRoomButton"
+                    class="arena-primary-button"
+                    type="button">
+
+                ENTRAR NA ARENA
+
+            </button>
+
+            <p id="joinRoomFeedback"
+               class="arena-feedback"
+               role="status"
+               aria-live="polite">
+            </p>
+
+        </div>
+
+        <div class="arena-room-notice">
+
+            <strong>🔒 SALA PRIVADA</strong>
+
+            <p>
+                Somente alunos autorizados da turma
+                poderão participar.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- SALA DE ESPERA MULTIPLAYER -->
+
+<section id="waitingRoomScreen" class="screen">
+
+    <div class="arena-room-container">
+
+        <button id="leaveArenaRoomButton"
+                class="back-button"
+                type="button">
+            ← Sair da sala
+        </button>
+
+        <div class="arena-room-heading">
+
+            <span class="badge">
+                AVANÇAR MOUSE ARENA ONLINE
+            </span>
+
+            <h2>SALA DE ESPERA</h2>
+
+            <p id="waitingRoomMessage">
+                Aguardando o professor iniciar a partida.
+            </p>
+
+        </div>
+
+        <div class="arena-room-summary">
+
+            <div class="arena-summary-card">
+
+                <span>CÓDIGO DA SALA</span>
+
+                <strong id="waitingRoomCode">
+                    --------
+                </strong>
+
+            </div>
+
+            <div class="arena-summary-card">
+
+                <span>PARTICIPANTES</span>
+
+                <strong id="waitingRoomCount">
+                    0/12
+                </strong>
+
+            </div>
+
+            <div class="arena-summary-card">
+
+                <span>MODALIDADE</span>
+
+                <strong id="waitingRoomMode">
+                    MULTIPLAYER
+                </strong>
+
+            </div>
+
+            <div class="arena-summary-card">
+
+                <span>SITUAÇÃO</span>
+
+                <strong id="waitingRoomStatus">
+                    AGUARDANDO
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="arena-participants-card">
+
+            <h3>👥 PARTICIPANTES DA ARENA</h3>
+
+            <div id="waitingRoomParticipants"
+                 class="arena-participants-list">
+
+                <p>Aguardando participantes...</p>
+
+            </div>
+
+        </div>
+
+        <div id="arenaOpponentCard"
+             class="arena-opponent-card"
+             hidden>
+
+            <span>⚔️ SEU ADVERSÁRIO</span>
+
+            <h2 id="arenaOpponentName">
+                Aguardando sorteio
+            </h2>
+
+            <p id="arenaOpponentMessage">
+                Prepare-se para o confronto!
+            </p>
+
+        </div>
+
+        <div class="arena-waiting-status">
+
+            <div class="arena-loading-spinner"></div>
+
+            <h3 id="arenaWaitingTitle">
+                AGUARDANDO O PROFESSOR
+            </h3>
+
+            <p id="arenaWaitingDescription">
+                A partida começará em breve.
+            </p>
+
+        </div>
+
+        <p id="waitingRoomFeedback"
+           class="arena-feedback"
+           role="status"
+           aria-live="polite">
+        </p>
+
+    </div>
+
+</section>
+<!-- PAINEL DO PROFESSOR -->
+
+<section id="teacherArenaScreen" class="screen">
+
+    <div class="arena-room-container">
+
+        <button id="backFromTeacherButton"
+                class="back-button"
+                type="button">
+            ← Voltar ao menu
+        </button>
+
+        <div class="arena-room-heading">
+
+            <span class="badge">
+                ÁREA EXCLUSIVA DO PROFESSOR
+            </span>
+
+            <h2>GERENCIAMENTO DA ARENA</h2>
+
+            <p>
+                Organize partidas e campeonatos
+                entre seus alunos.
+            </p>
+
+        </div>
+
+        <div class="arena-teacher-card">
+
+            <h3>🎮 CRIAR NOVA SALA</h3>
+
+            <div class="arena-form-group">
+
+                <label for="teacherArenaClass">
+                    SELECIONE A TURMA
+                </label>
+
+                <select id="teacherArenaClass">
+
+                    <option value="">
+                        Selecione uma turma
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="arena-form-group">
+
+                <label for="teacherArenaMode">
+                    MODALIDADE
+                </label>
+
+                <select id="teacherArenaMode">
+
+                    <option value="multiplayer">
+                        ⚔️ Multiplayer
+                    </option>
+
+                    <option value="competicao">
+                        🏆 Campeonato eliminatório
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="arena-form-group">
+
+                <label for="teacherArenaLimit">
+                    LIMITE DE PARTICIPANTES
+                </label>
+
+                <input
+                    id="teacherArenaLimit"
+                    type="number"
+                    min="2"
+                    max="50"
+                    value="12"
+                >
+
+            </div>
+
+            <div class="arena-form-group">
+
+                <label for="teacherArenaPoints">
+                    PONTOS PARA VENCER
+                </label>
+
+                <select id="teacherArenaPoints">
+
+                    <option value="5">5 pontos</option>
+
+                    <option value="10" selected>
+                        10 pontos
+                    </option>
+
+                    <option value="15">15 pontos</option>
+
+                    <option value="20">20 pontos</option>
+
+                </select>
+
+            </div>
+
+            <button id="createArenaRoomButton"
+                    class="arena-primary-button"
+                    type="button">
+
+                + CRIAR SALA
+
+            </button>
+
+            <p id="teacherArenaFeedback"
+               class="arena-feedback"
+               role="status"
+               aria-live="polite">
+            </p>
+
+        </div>
+
+        <div class="arena-teacher-card">
+
+            <h3>📋 MINHAS SALAS</h3>
+
+            <div id="teacherArenaRooms"
+                 class="arena-rooms-list">
+
+                <p>Nenhuma sala carregada.</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- CONTROLE DA SALA DO PROFESSOR -->
+
+<section id="teacherRoomScreen" class="screen">
+
+    <div class="arena-room-container">
+
+        <button id="backFromTeacherRoomButton"
+                class="back-button"
+                type="button">
+            ← Minhas salas
+        </button>
+
+        <div class="arena-room-heading">
+
+            <span class="badge">
+                CENTRAL DE COMANDO
+            </span>
+
+            <h2>CONTROLE DA ARENA</h2>
+
+            <p>
+                Gerencie os participantes e acompanhe
+                os confrontos da sua turma.
+            </p>
+
+        </div>
+
+        <!-- CÓDIGO DA SALA -->
+
+        <div class="arena-room-code-card">
+
+            <span>CÓDIGO DE ACESSO</span>
+
+            <strong id="teacherRoomCode">
+                --------
+            </strong>
+
+            <button id="copyArenaCodeButton"
+                    type="button"
+                    class="arena-secondary-button">
+
+                📋 COPIAR CÓDIGO
+
+            </button>
+
+            <p>
+                Compartilhe este código com os alunos.
+            </p>
+
+        </div>
+
+        <!-- RESUMO DA COMPETIÇÃO -->
+
+        <div class="arena-room-summary">
+
+            <div class="arena-summary-card">
+
+                <span>PARTICIPANTES</span>
+
+                <strong id="teacherRoomCount">
+                    0/12
+                </strong>
+
+            </div>
+
+            <div class="arena-summary-card">
+
+                <span>MODALIDADE</span>
+
+                <strong id="teacherRoomMode">
+                    MULTIPLAYER
+                </strong>
+
+            </div>
+
+            <div class="arena-summary-card">
+
+                <span>RODADA</span>
+
+                <strong id="teacherRoomRound">
+                    01
+                </strong>
+
+            </div>
+
+            <div class="arena-summary-card">
+
+                <span>SITUAÇÃO</span>
+
+                <strong id="teacherRoomStatus">
+                    AGUARDANDO
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- COMANDOS DO PROFESSOR -->
+
+        <div class="arena-teacher-card">
+
+            <h3>🎮 COMANDOS DA ARENA</h3>
+
+            <div class="arena-command-grid">
+
+                <button id="teacherStartRoomButton"
+                        class="arena-primary-button"
+                        type="button"
+                        disabled>
+
+                    🎲 SORTEAR ADVERSÁRIOS
+
+                </button>
+
+                <button id="teacherStartMatchesButton"
+                        class="arena-primary-button"
+                        type="button"
+                        disabled>
+
+                    ▶ INICIAR PARTIDAS
+
+                </button>
+
+                <button id="teacherNextRoundButton"
+                        class="arena-primary-button"
+                        type="button"
+                        disabled>
+
+                    🏆 PRÓXIMA RODADA
+
+                </button>
+
+                <button id="teacherFinishRoomButton"
+                        class="arena-secondary-button"
+                        type="button"
+                        disabled>
+
+                    ✓ ENCERRAR SALA
+
+                </button>
+
+                <button id="teacherCancelRoomButton"
+                        class="arena-danger-button"
+                        type="button"
+                        disabled>
+
+                    ✕ CANCELAR SALA
+
+                </button>
+
+            </div>
+
+            <p id="teacherRoomFeedback"
+               class="arena-feedback"
+               role="status"
+               aria-live="polite">
+            </p>
+
+        </div>
+
+        <!-- PARTICIPANTES -->
+
+        <div class="arena-participants-card">
+
+            <h3>👥 PARTICIPANTES</h3>
+
+            <div id="teacherRoomParticipants"
+                 class="arena-participants-list">
+
+                <p>Aguardando alunos...</p>
+
+            </div>
+
+        </div>
+
+        <!-- CONFRONTOS -->
+
+        <div class="arena-teacher-card">
+
+            <h3>⚔️ CONFRONTOS DA RODADA</h3>
+
+            <div id="teacherRoomMatches"
+                 class="arena-matches-list">
+
+                <p>Nenhuma partida iniciada.</p>
+
+            </div>
+
+        </div>
+
+        <!-- RANKING -->
+
+        <div class="arena-teacher-card">
+
+            <h3>🏆 RANKING DA COMPETIÇÃO</h3>
+
+            <div id="teacherRoomRanking"
+                 class="arena-ranking-list">
+
+                <p>Aguardando resultados...</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- RESULTADO FINAL DA COMPETIÇÃO -->
+
+<section id="arenaChampionScreen" class="screen">
+
+    <div class="arena-room-container">
+
+        <div class="arena-champion-card">
+
+            <div class="arena-champion-trophy">
+                🏆
+            </div>
+
+            <span class="badge">
+                AVANÇAR MOUSE ARENA
+            </span>
+
+            <h2>CAMPEÃO DA ARENA</h2>
+
+            <p>Precisão. Velocidade. Superação.</p>
+
+            <div class="arena-champion-name">
+
+                <span>GRANDE VENCEDOR</span>
+
+                <h1 id="arenaChampionName">
+                    CAMPEÃO
+                </h1>
+
+            </div>
+
+            <div class="arena-room-summary">
+
+                <div class="arena-summary-card">
+
+                    <span>PARTIDAS</span>
+
+                    <strong id="arenaChampionMatches">
+                        0
+                    </strong>
+
+                </div>
+
+                <div class="arena-summary-card">
+
+                    <span>VITÓRIAS</span>
+
+                    <strong id="arenaChampionWins">
+                        0
+                    </strong>
+
+                </div>
+
+                <div class="arena-summary-card">
+
+                    <span>PONTOS</span>
+
+                    <strong id="arenaChampionPoints">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="arena-teacher-card">
+
+            <h3>🏅 CLASSIFICAÇÃO FINAL</h3>
+
+            <div id="arenaFinalRanking"
+                 class="arena-ranking-list">
+
+                <p>Carregando classificação...</p>
+
+            </div>
+
+        </div>
+
+        <button id="championBackButton"
+                class="arena-primary-button"
+                type="button">
+
+            VOLTAR AO MENU
+
+        </button>
+
+    </div>
+
+</section>
+        <!-- ARENA DO JOGO -->
+
+        <section id="gameScreen" class="screen">
+
+            <div class="game-header">
+
+                <button id="exitButton">
+                    ← Sair da partida
+                </button>
+
+                <span id="gameMode">
+                    MODO TREINAMENTO
+                </span>
+
+                <button id="pauseButton">
+                    Pausar
+                </button>
+<button id="fullscreenButton" type="button">
+    ⛶ Tela cheia
+</button>
+            </div>
+
+            <!-- PLACAR -->
+
+            <div class="scoreboard">
+
+                <div class="player player-one">
+
+                    <span>JOGADOR 01</span>
+
+                    <strong id="playerOneName">
+                        VOCÊ
+                    </strong>
+
+                    <div id="playerOneScore" class="score">
+                        0
+                    </div>
+
+                </div>
+
+                <div class="match-info">
+
+                    <span>PING PONG</span>
+
+                    <strong>VS</strong>
+
+                    <small>Primeiro a marcar 10 pontos</small>
+
+                </div>
+
+                <div class="player player-two">
+
+                    <span>JOGADOR 02</span>
+
+                    <strong id="playerTwoName">
+                        COMPUTADOR
+                    </strong>
+
+                    <div id="playerTwoScore" class="score">
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+<div class="arena-audio-panel">
+
+    <div class="audio-control">
+
+        <label for="musicVolume">🎵 Música</label>
+
+        <input
+            type="range"
+            id="musicVolume"
+            min="0"
+            max="100"
+            value="18"
+        >
+
+    </div>
+
+    <div class="audio-control">
+
+        <label for="crowdVolume">👥 Torcida</label>
+
+        <input
+            type="range"
+            id="crowdVolume"
+            min="0"
+            max="100"
+            value="35"
+        >
+
+    </div>
+
+    <div class="audio-control">
+
+        <label for="effectsVolume">🔊 Efeitos</label>
+
+        <input
+            type="range"
+            id="effectsVolume"
+            min="0"
+            max="100"
+            value="70"
+        >
+
+    </div>
+
+    <button id="muteArenaButton" type="button">
+        🔊 Silenciar
+    </button>
+
+</div>
+            <!-- CAMPO -->
+
+            <div class="arena">
+
+    <div id="powerAlert"
+         class="power-alert"
+         role="status">
+    </div>
+
+    <div class="power-panel">
+
+        <div class="power-heading">
+            <strong>⚡ ENERGIA ESPECIAL</strong>
+            <span id="powerValue">0%</span>
+        </div>
+
+        <div class="power-track">
+            <div id="powerFill"></div>
+        </div>
+
+        <div class="power-controls">
+
+            <span>
+                <kbd>🖱️ E</kbd> — 🔥 Fire Smash
+            </span>
+
+            <span>
+                <kbd>🖱️ D</kbd> — 🛡️ Power Defense
+            </span>
+
+        </div>
+
+    </div>
+
+
+                <canvas id="gameCanvas"
+                        width="1000"
+                        height="500">
+                </canvas>
+
+                <div id="gameOverlay" class="game-overlay">
+
+                    <h2 id="overlayTitle">
+                        PREPARE-SE!
+                    </h2>
+
+                    <p id="overlayMessage">
+                        Movimente o mouse para controlar
+                        sua raquete.
+                    </p>
+
+                    <button id="startButton">
+                        INICIAR PARTIDA
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- ESTATÍSTICAS -->
+
+            <div class="game-stats">
+
+                <div class="stat-card">
+                    <span>Rebatidas</span>
+                    <strong id="hitCount">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Velocidade da bola</span>
+                    <strong id="ballSpeed">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Tempo de partida</span>
+                    <strong id="matchTime">00:00</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Dificuldade</span>
+                    <strong id="difficulty">Iniciante</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <p>
+            Instituto Avançar © 2026
+            | Avançar Mouse Arena — V1.0
+        </p>
+
+        <span>Tecnologia aplicada à educação.</span>
+
+    </footer>
+
+    <!-- BIBLIOTECA SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- MOTOR GRÁFICO 3D -->
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<!-- MOTOR DO AVANÇAR MOUSE ARENA -->
+
+<script src="mouse-arena.js"></script>
+
+<!-- SISTEMA MULTIPLAYER E COMPETIÇÃO -->
+
+<script src="mouse-arena-online.js"></script>
+
+</body>
+</html>
