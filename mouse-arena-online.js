@@ -1777,7 +1777,7 @@ async function arenaConectarPartida(partidaId) {
 
                     broadcast: {
                         self: false,
-                        ack: true
+                        ack: false
                     },
 
                     presence: {
@@ -2114,7 +2114,7 @@ function arenaEnviarMovimento() {
 // TRANSMISSÃO CONTÍNUA
 // ==========================================
 
-setInterval(arenaEnviarMovimento, 50);
+setInterval(arenaEnviarMovimento, 66);
 // ==========================================
 // SINCRONIZAR BOLA E PLACAR
 // ==========================================
@@ -2223,7 +2223,7 @@ tempoDefesa2: Math.max(
 // TRANSMISSÃO DO ESTADO DA PARTIDA
 // ==========================================
 
-setInterval(arenaEnviarEstado, 50);
+setInterval(arenaEnviarEstado, 66);
 // ==========================================
 // CONEXÃO AUTOMÁTICA DOS JOGADORES
 // ==========================================

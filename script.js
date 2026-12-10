@@ -31,6 +31,19 @@ const animals = [
 const $ = id => document.getElementById(id);
 
 const dbRace = supabaseClient;
+// ==========================================
+// TRILHA SONORA DA CORRIDA
+// ==========================================
+
+// ÁUDIO DESATIVADO PARA OTIMIZAÇÃO
+
+function iniciarMusicaCorrida() {
+    return;
+}
+
+function pararMusicaCorrida() {
+    return;
+}
 
 // ==========================================
 // VARIÁVEIS
@@ -482,6 +495,8 @@ async function loadPlayers() {
 
 function updateWaitingPlayers() {
 
+    if (!$("waiting").classList.contains("active")) return;
+
   const container = $("waitingPlayers");
 
   container.replaceChildren();
@@ -651,7 +666,7 @@ function startSynchronization() {
     await loadRoom();
     await loadPlayers();
 
-  }, 2000);
+  }, 5000);
 }
 
 // ==========================================
@@ -773,6 +788,9 @@ function beginRace() {
   if (raceActive || finished) return;
 
   raceActive = true;
+
+  // INICIAR TRILHA SONORA
+  iniciarMusicaCorrida();
 
   const input = $("typingInput");
 
@@ -1118,35 +1136,48 @@ if (
 
 function renderText() {
 
-  const display = $("textDisplay");
+    const display = $("textDisplay");
 
-  display.replaceChildren();
+    if (display.dataset.text !== currentText) {
 
-  const fragment =
-    document.createDocumentFragment();
+        display.replaceChildren();
 
-  for (let i = 0; i < currentText.length; i++) {
+        const fragment = document.createDocumentFragment();
 
-    const span = document.createElement("span");
+        for (let i = 0; i < currentText.length; i++) {
 
-    span.textContent = currentText[i];
+            const span = document.createElement("span");
 
-    if (i < typedText.length) {
+            span.textContent = currentText[i];
 
-      span.className =
-        typedText[i] === currentText[i]
-          ? "correct"
-          : "incorrect";
+            fragment.appendChild(span);
+        }
 
-    } else if (i === typedText.length) {
-
-      span.className = "current";
+        display.appendChild(fragment);
+        display.dataset.text = currentText;
     }
 
-    fragment.appendChild(span);
-  }
+    const spans = display.children;
 
-  display.appendChild(fragment);
+    for (let i = 0; i < spans.length; i++) {
+
+        let classe = "";
+
+        if (i < typedText.length) {
+
+            classe = typedText[i] === currentText[i]
+                ? "correct"
+                : "incorrect";
+
+        } else if (i === typedText.length) {
+
+            classe = "current";
+        }
+
+        if (spans[i].className !== classe) {
+            spans[i].className = classe;
+        }
+    }
 }
 
 // ==========================================
@@ -1283,7 +1314,7 @@ function scheduleProgressSync() {
 
   const delay = Math.max(
     0,
-    400 - elapsed
+    800 - elapsed
   );
 
   progressSyncTimer = setTimeout(() => {
@@ -1846,6 +1877,9 @@ async function finishRace() {
     finished = true;
     raceActive = false;
 
+    // PARAR TRILHA SONORA
+    pararMusicaCorrida();
+
     endTime = Date.now();
 
     clearInterval(timerInterval);
@@ -1944,6 +1978,9 @@ function showFinalResults() {
 
   showingResults = true;
   raceActive = false;
+
+  // ENCERRAR TRILHA SONORA
+  pararMusicaCorrida();
 
   clearInterval(timerInterval);
   clearInterval(countdownInterval);
@@ -2353,6 +2390,71 @@ let comboAtual = 0;
 let pontosCompeticao = 0;
 let energiaTurbo = 0;
 let maiorPosicaoPontuada = 0;
+// ==========================================
+// SISTEMA DE TURBO
+// ==========================================
+
+let turboAtivo = false;
+let turboTempoRestante = 0;
+let turboIntervalo = null;
+
+function ativarTurbo() {
+
+    if (
+        !modoCompeticaoAtivo() ||
+        !raceActive ||
+        finished ||
+        turboAtivo ||
+        energiaTurbo < 100
+    ) return;
+
+    turboAtivo = true;
+    energiaTurbo = 0;
+    turboTempoRestante = 10;
+
+    $("turboCountdown").textContent =
+        "🔥 TURBO ATIVO: 10s";
+
+    $("race").classList.add("turbo-ativo");
+
+    atualizarPainelCompeticao();
+
+    $("typingInput").focus();
+
+    turboIntervalo = setInterval(() => {
+
+        turboTempoRestante--;
+
+        $("turboCountdown").textContent =
+            `🔥 TURBO ATIVO: ${turboTempoRestante}s`;
+
+        if (turboTempoRestante <= 0) {
+            desativarTurbo();
+        }
+
+    }, 1000);
+
+}
+
+function desativarTurbo() {
+
+    turboAtivo = false;
+    turboTempoRestante = 0;
+
+    clearInterval(turboIntervalo);
+    turboIntervalo = null;
+
+    $("race").classList.remove("turbo-ativo");
+    $("turboCountdown").textContent = "";
+
+    atualizarPainelCompeticao();
+
+}
+
+$("turboButton").addEventListener(
+    "click",
+    ativarTurbo
+);
 
 function atualizarPainelCompeticao() {
   if (!modoCompeticaoAtivo()) return;

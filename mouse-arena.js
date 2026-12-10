@@ -354,14 +354,15 @@ camera.lookAt(0, 2.1, -1.0);
 
 const renderer = new THREE.WebGLRenderer({
     canvas: canvas,
-    antialias: true
+    antialias: false,
+powerPreference: "high-performance"
 });
 
 renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1)
+    Math.min(window.devicePixelRatio, 0.85)
 );
 
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = false;
 
 renderer.shadowMap.type =
     THREE.PCFShadowMap;
@@ -1650,7 +1651,7 @@ ball.add(fireLight);
 
 const fireParticles = [];
 
-for (let i = 0; i < 40; i++) {
+for (let i = 0; i < 20; i++) {
 
     const particle = new THREE.Mesh(
 
@@ -2060,6 +2061,7 @@ fireParticles.forEach((particle, i) => {
 let audioContext = null;
 
 function initializeAudio() {
+    return;
 
     const AudioEngine =
         window.AudioContext ||
@@ -2652,7 +2654,7 @@ function createArenaCrowd() {
 
             const height = 0.5 + row * 0.65;
 
-            for (let seat = 0; seat < 20; seat++) {
+            for (let seat = 0; seat < 20; seat += 2) {
 
                 const z = -10.5 + seat * 0.9;
 
@@ -2966,7 +2968,7 @@ arenaAudio.music.loop = true;
 
 Object.values(arenaAudio).forEach(audio => {
 
-    audio.preload = "auto";
+    audio.preload = "none";
 
 });
 
@@ -2975,6 +2977,7 @@ Object.values(arenaAudio).forEach(audio => {
 // =============================================
 
 function playArenaAudio(name) {
+    return;
 
     const audio = arenaAudio[name];
 
@@ -2995,6 +2998,7 @@ function playArenaAudio(name) {
 // =============================================
 
 function startArenaAudio() {
+    return;
 
     arenaAudio.crowd.play().catch(console.warn);
 

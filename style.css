@@ -1673,3 +1673,39 @@ body:is(
     background: #166534;
 
 }
+/* ==========================================
+   CONTROLE DA TRILHA SONORA
+========================================== */
+
+#botaoMusica {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 9999;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#botaoMusica:hover {
+    background: #15803d;
+    transform: scale(1.08);
+}
+
+#botaoMusica:active {
+    transform: scale(0.95);
+}
+
+body:has(#race.active) #botaoMusica {
+    display: flex;
+}

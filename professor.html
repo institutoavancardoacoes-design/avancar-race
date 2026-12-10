@@ -835,6 +835,34 @@ body.live-race-active:is(
         <p>
           Escolha o texto que os alunos deverão
           digitar durante a competição.
+          <!-- DURAÇÃO DA COMPETIÇÃO -->
+
+<div id="competitionTimeConfig"
+     class="race-mode-selector hidden">
+
+    <h3>⏱️ DURAÇÃO DA COMPETIÇÃO</h3>
+
+    <label for="competitionDuration">
+        Tempo da corrida em segundos
+    </label>
+
+    <input
+        id="competitionDuration"
+        type="number"
+        min="10"
+        max="3600"
+        step="1"
+        value="60"
+        placeholder="Digite o tempo em segundos"
+    >
+
+    <p>
+        Ao acabar o tempo, todos os jogadores
+        terão suas pontuações registradas,
+        mesmo que não tenham terminado o texto.
+    </p>
+
+</div>
           <!-- SELETOR DE CENÁRIOS -->
 
 <div class="race-mode-selector">

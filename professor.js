@@ -1198,3 +1198,36 @@ iniciarPainel();
 console.log(
   "AVANÇAR RACE 4.3 — Portal do Professor carregado!"
 );
+// ==========================================
+// CONFIGURAÇÃO DO TEMPO DA COMPETIÇÃO
+// ==========================================
+
+function atualizarCampoTempoCompeticao() {
+
+    const modoSelecionado = document.querySelector(
+        'input[name="modoJogo"]:checked'
+    );
+
+    const campoTempo = document.getElementById(
+        "competitionTimeConfig"
+    );
+
+    campoTempo.classList.toggle(
+        "hidden",
+        modoSelecionado?.value !== "competicao"
+    );
+
+}
+
+document.querySelectorAll(
+    'input[name="modoJogo"]'
+).forEach(input => {
+
+    input.addEventListener(
+        "change",
+        atualizarCampoTempoCompeticao
+    );
+
+});
+
+atualizarCampoTempoCompeticao();
