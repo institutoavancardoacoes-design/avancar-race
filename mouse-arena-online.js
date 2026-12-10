@@ -2001,11 +2001,16 @@ async function arenaConectarPartida(partidaId) {
 
                 // SINCRONIZAR BOLA
 
-                ball.position.set(
-                    -bola.x,
-                    bola.y,
-                    -bola.z
-                );
+                arenaBolaAlvo.set(
+    -bola.x,
+    bola.y,
+    -bola.z
+);
+
+if (!arenaBolaAlvoAtiva) {
+    ball.position.copy(arenaBolaAlvo);
+    arenaBolaAlvoAtiva = true;
+}
 
                 // SINCRONIZAR VELOCIDADE
 

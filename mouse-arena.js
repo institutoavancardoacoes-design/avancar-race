@@ -4504,7 +4504,11 @@ document.addEventListener("fullscreenchange", () => {
 // =============================================
 // ANIMAÇÃO PRINCIPAL
 // =============================================
+// INTERPOLAÇÃO MULTIPLAYER
 
+const arenaBolaAlvo = new THREE.Vector3();
+
+let arenaBolaAlvoAtiva = false;
 function animate(timestamp) {
 
     requestAnimationFrame(animate);
@@ -4626,7 +4630,23 @@ player.rotation.z +=
     (1 - Math.exp(-20 * dt));
 
     updateComputer(dt);
-    captureReplayFrame();
+
+// SUAVIZAÇÃO DA BOLA MULTIPLAYER
+
+if (
+    arenaMultiplayer.ativo &&
+    !arenaMultiplayer.host &&
+    arenaBolaAlvoAtiva
+) {
+    const suavizacao = 1 - Math.exp(-25 * dt);
+
+    ball.position.lerp(
+        arenaBolaAlvo,
+        suavizacao
+    );
+}
+
+captureReplayFrame();
 
     if (serveDelay > 0) {
 
@@ -4661,6 +4681,8 @@ player.rotation.z +=
 // =============================================
 
 function prepareMatch() {
+    arenaBolaAlvoAtiva = false;
+arenaBolaAlvo.set(0, 0, 0);
     currentDifficulty =
     difficultySettings[arenaDifficulty.value] ||
     difficultySettings.intermediate;
