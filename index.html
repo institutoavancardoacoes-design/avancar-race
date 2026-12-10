@@ -277,7 +277,7 @@
     </style>
 </head>
 
-<body>
+<body style="visibility: hidden;">
 
     <header>
 
@@ -296,10 +296,12 @@
         </div>
 
         <nav>
-            <a href="login.html">ENTRAR</a>
-            <a href="cadastro.html">CADASTRAR</a>
-            <a href="professor.html">PROFESSOR</a>
-        </nav>
+    <span id="nomeAluno" style="color: #4ade80; font-weight: bold;"></span>
+
+    <a href="aluno.html">MEU DESEMPENHO</a>
+
+    <a href="#" id="btnSair">SAIR DA CONTA</a>
+</nav>
 
     </header>
 
@@ -418,6 +420,85 @@
         INSTITUTO AVANÇAR — FORTALECENDO TALENTOS,
         CONSTRUINDO LEGADOS.
     </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script src="supabase-config.js"></script>
+
+<script>
+    async function protegerPlataforma() {
+
+        try {
+
+            const { data, error } =
+                await supabaseClient.auth.getUser();
+
+            if (
+                error ||
+                !data.user ||
+                data.user.is_anonymous ||
+                data.user.app_metadata?.tipo_conta !== "aluno"
+            ) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            const { data: aluno, error: erroAluno } =
+                await supabaseClient
+                    .from("alunos")
+                    .select("id, nome, ativo, status")
+                    .eq("usuario_id", data.user.id)
+                    .maybeSingle();
+
+            if (
+                erroAluno ||
+                !aluno ||
+                aluno.ativo !== true ||
+                aluno.status !== "aprovado"
+            ) {
+
+                await supabaseClient.auth.signOut({
+                    scope: "local"
+                });
+
+                window.location.replace("login.html");
+                return;
+            }
+
+            document.getElementById("nomeAluno").textContent =
+    "Olá, " + aluno.nome.trim().split(/\s+/)[0] + "!";
+
+document.body.style.visibility = "visible";
+
+        } catch (error) {
+
+            console.error("Erro de autenticação:", error);
+
+            window.location.replace("login.html");
+
+        }
+
+    }
+
+    document.getElementById("btnSair").addEventListener("click", async event => {
+
+    event.preventDefault();
+
+    if (!confirm("Deseja sair da sua conta?")) return;
+
+    const { error } = await supabaseClient.auth.signOut({
+        scope: "local"
+    });
+
+    if (error) {
+        alert("Não foi possível sair. Tente novamente.");
+        return;
+    }
+
+    window.location.replace("login.html");
+
+});
+
+protegerPlataforma();
+</script>
 </body>
 </html>

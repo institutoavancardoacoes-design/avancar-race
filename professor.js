@@ -474,7 +474,43 @@ async function carregarSala() {
 
     if (salaAtual !== idConsultado) return;
 
-    const participantes = jogadores || [];
+    const {
+    data: identidades,
+    error: erroIdentidades
+} = await db.rpc("race_identificar_participantes", {
+    p_sala_id: idConsultado
+});
+
+if (erroIdentidades) {
+    throw erroIdentidades;
+}
+
+if (salaAtual !== idConsultado) return;
+
+const mapaIdentidades = new Map(
+    (identidades || []).map(item => [
+        item.jogador_id,
+        item
+    ])
+);
+
+const participantes = (jogadores || []).map(jogador => {
+
+    const identidade = mapaIdentidades.get(jogador.id);
+
+    return {
+        ...jogador,
+
+        nome_verdadeiro:
+            identidade?.nome_verdadeiro ||
+            "Identidade restrita",
+
+        nome:
+            identidade?.codinome ||
+            "Jogador-" + String(jogador.id).slice(0, 8)
+    };
+
+});
 atualizarTelaCorrida(sala, participantes);
     el("roomCode").textContent =
       sala.codigo;

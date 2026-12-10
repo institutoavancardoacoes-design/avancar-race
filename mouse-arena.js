@@ -5143,22 +5143,80 @@ card.dataset.power = racket.power || "classico";
 const equipButton =
     card.querySelector(".racket-equip-button");
 
-equipButton.addEventListener("click", () => {
+equipButton.addEventListener("click", async () => {
 
-
-
-    arenaSelectedRacket = racket.id;
-
-    arenaApplyRacket(player, racket.id);
-
-    arenaUpdateEquippedRacket();
-
-    arenaRenderRackets();
-
-    document.getElementById(
+    const feedback = document.getElementById(
         "racketGalleryFeedback"
-    ).textContent =
-        "✓ " + racket.name + " equipada com sucesso!";
+    );
+
+    equipButton.disabled = true;
+
+    try {
+
+        // Raquetes bloqueadas: somente treinamento
+
+        if (locked) {
+
+            arenaSelectedRacket = racket.id;
+
+            arenaApplyRacket(player, racket.id);
+
+            arenaUpdateEquippedRacket();
+
+            arenaRenderRackets();
+
+            feedback.textContent =
+                "⚠️ " + racket.name +
+                " equipada somente para treinamento.";
+
+            return;
+        }
+
+        // Salvar raquete autorizada no Supabase
+
+        const { data, error } = await supabaseClient.rpc(
+            "mouse_arena_equipar_raquete",
+            {
+                p_raquete_id: racket.id
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data?.sucesso) {
+            throw new Error("Não foi possível equipar a raquete.");
+        }
+
+        // Atualizar equipamento permanente
+
+        arenaOnline.perfil.raquete_id = data.raquete_id;
+
+        arenaSelectedRacket = data.raquete_id;
+
+        arenaApplyRacket(player, arenaSelectedRacket);
+
+        arenaUpdateEquippedRacket();
+
+        arenaRenderRackets();
+
+        feedback.textContent =
+            "✓ " + racket.name +
+            " equipada e salva com sucesso!";
+
+    } catch (error) {
+
+        console.error("Erro ao equipar raquete:", error);
+
+        feedback.textContent =
+            "❌ " + (error.message || "Erro ao salvar raquete.");
+
+    } finally {
+
+        equipButton.disabled = false;
+
+    }
 
 });
         if (special) {

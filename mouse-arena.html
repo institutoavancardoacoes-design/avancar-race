@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="mouse-arena.css">
 </head>
 
-<body>
+<body style="visibility: hidden;">
 
     <header class="header">
 
@@ -28,9 +28,22 @@
 
         </div>
 
-        <a href="index.html" class="back-button">
-            ← Voltar aos jogos
-        </a>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+
+    <a href="aluno.html"
+       class="back-button"
+       id="arenaDesempenhoLink"
+       hidden>
+        📊 Meu desempenho
+    </a>
+
+    <a href="index.html"
+       class="back-button"
+       id="arenaVoltarLink">
+        ← Voltar aos jogos
+    </a>
+
+</div>
 
     </header>
 
@@ -290,7 +303,23 @@
             <span class="arena-room-icon">
                 🎮
             </span>
+<label for="arenaCodinome">
+    SEU CODINOME
+</label>
 
+<input
+    id="arenaCodinome"
+    type="text"
+    placeholder="Ex: Ninja da Arena"
+    minlength="3"
+    maxlength="20"
+    autocomplete="off"
+    spellcheck="false"
+>
+
+<p style="color: #94a3b8; font-size: 12px;">
+    Escolha um codinome diferente a cada competição.
+</p>
             <label for="arenaRoomCode">
                 CÓDIGO DA SALA
             </label>

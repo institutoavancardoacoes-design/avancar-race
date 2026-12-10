@@ -147,52 +147,164 @@ async function arenaInicializarOnline() {
     const botaoProfessor =
         document.getElementById("teacherArenaButton");
 
-    if (botaoProfessor) {
+    const linkDesempenho =
+        document.getElementById("arenaDesempenhoLink");
 
+    const linkVoltar =
+        document.getElementById("arenaVoltarLink");
+
+    if (botaoProfessor) {
         botaoProfessor.hidden = true;
         botaoProfessor.style.display = "none";
-
     }
 
-    const autenticado =
-        await arenaVerificarAutenticacao();
+    try {
 
-    if (!autenticado) {
+        const autenticado =
+            await arenaVerificarAutenticacao();
 
-        console.log(
-            "MOUSE ARENA — Treinamento offline disponível."
-        );
+        if (
+            !autenticado ||
+            !arenaOnline.usuario ||
+            arenaOnline.usuario.is_anonymous
+        ) {
+            window.location.replace("login.html");
+            return;
+        }
 
-        return;
+        // VERIFICAR PROFESSOR
 
-    }
+        const professor =
+            await arenaVerificarProfessor();
 
-    const professor =
-        await arenaVerificarProfessor();
+        if (professor) {
 
-    if (professor && botaoProfessor) {
+            if (botaoProfessor) {
+                botaoProfessor.hidden = false;
+                botaoProfessor.style.removeProperty("display");
+            }
 
-    botaoProfessor.hidden = false;
-    botaoProfessor.style.removeProperty("display");
+            if (linkVoltar) {
+                linkVoltar.href = "professor.html";
+                linkVoltar.textContent = "← Painel do professor";
+            }
 
-    // ABRIR PAINEL DO PROFESSOR AUTOMATICAMENTE
+            arenaMostrarTela("teacherArenaScreen");
 
-    arenaMostrarTela("teacherArenaScreen");
+            document.body.style.visibility = "visible";
 
-    await arenaCarregarTurmasProfessor();
+            await arenaCarregarTurmasProfessor();
+            await arenaCarregarSalasProfessor();
 
-    await arenaCarregarSalasProfessor();
+            return;
+        }
 
+        // VERIFICAR CONTA DO ALUNO
+
+        if (
+            arenaOnline.usuario.app_metadata?.tipo_conta !== "aluno"
+        ) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        const { data: aluno, error } =
+            await arenaSupabase
+                .from("alunos")
+                .select("id,nome,matricula,turma_id,ativo,status")
+                .eq("usuario_id", arenaOnline.usuario.id)
+                .maybeSingle();
+
+        if (error) throw error;
+
+        if (
+            !aluno ||
+            aluno.ativo !== true ||
+            aluno.status !== "aprovado"
+        ) {
+
+            await arenaSupabase.auth.signOut({
+                scope: "local"
+            });
+
+            window.location.replace("login.html");
+
+            return;
+        }
+
+        // IDENTIFICAR ALUNO AUTOMATICAMENTE
+// Criar ou recuperar o perfil individual do Mouse Arena
+
+const {
+    data: perfilArena,
+    error: erroPerfilArena
+} = await arenaSupabase.rpc(
+    "mouse_arena_criar_perfil"
+);
+
+if (erroPerfilArena) {
+    throw erroPerfilArena;
 }
 
-    console.log(
-        "MOUSE ARENA — Sistema online conectado."
-    );
+if (!perfilArena) {
+    throw new Error("Perfil do Mouse Arena não encontrado.");
+}
 
-    console.log(
-        "MOUSE ARENA — Professor:",
-        professor
-    );
+arenaOnline.perfil = perfilArena;
+// Sincronizar progresso individual
+
+arenaUniqueWins = Number(
+    perfilArena.adversarios_derrotados || 0
+);
+
+// Recuperar a raquete equipada
+
+arenaSelectedRacket =
+    perfilArena.raquete_id || "green";
+
+// Atualizar a interface
+
+arenaApplyRacket(
+    player,
+    arenaSelectedRacket
+);
+
+arenaUpdateEquippedRacket();
+
+arenaRenderRackets();
+
+console.log(
+    "MOUSE ARENA — Perfil carregado:",
+    perfilArena
+);
+        arenaOnline.aluno = aluno;
+
+        if (linkDesempenho) {
+            linkDesempenho.hidden = false;
+        }
+
+        document.getElementById("playerOneName")
+            .textContent = aluno.nome;
+
+        // LIBERAR ACESSO AO JOGO
+
+        document.body.style.visibility = "visible";
+
+        console.log(
+            "MOUSE ARENA — Aluno autenticado:",
+            aluno.nome
+        );
+
+    } catch (error) {
+
+        console.error(
+            "MOUSE ARENA — Erro de autenticação:",
+            error
+        );
+
+        window.location.replace("login.html");
+
+    }
 
 }
 
@@ -795,6 +907,25 @@ async function arenaEntrarSala() {
         campo.value.trim().toUpperCase();
 
     campo.value = codigo;
+    const campoCodinome =
+    document.getElementById("arenaCodinome");
+
+const codinome = campoCodinome.value
+    .trim()
+    .replace(/\s+/g, " ");
+
+if (
+    codinome.length < 3 ||
+    codinome.length > 20 ||
+    !/^[\p{L}\p{N} _-]+$/u.test(codinome)
+) {
+    feedback.textContent =
+        "Escolha um codinome válido de 3 a 20 caracteres.";
+
+    campoCodinome.focus();
+
+    return;
+}
 
     feedback.textContent = "";
 
@@ -813,7 +944,16 @@ async function arenaEntrarSala() {
     botao.textContent = "CONECTANDO...";
 
     try {
+// Restaurar a raquete autorizada para partidas online
 
+const raqueteAutorizada =
+    arenaOnline.perfil?.raquete_id || "green";
+
+arenaSelectedRacket = raqueteAutorizada;
+
+arenaApplyRacket(player, raqueteAutorizada);
+
+arenaUpdateEquippedRacket();
         const autenticado =
             await arenaVerificarAutenticacao();
 
@@ -827,9 +967,10 @@ async function arenaEntrarSala() {
         const { data, error } =
             await arenaSupabase.rpc(
                 "arena_entrar_sala",
-                {
-                    p_codigo: codigo
-                }
+{
+    p_codigo: codigo,
+    p_codinome: codinome
+}
             );
 
         if (error) {
@@ -857,13 +998,12 @@ async function arenaEntrarSala() {
 
         arenaOnline.aluno = {
 
-            id: data.aluno_id,
+    id: data.aluno_id,
+    nome: data.aluno_nome,
+    codinome: data.codinome,
+    participanteId: data.participante_id
 
-            nome: data.aluno_nome,
-
-            participanteId: data.participante_id
-
-        };
+};
 
         // ATUALIZAR SALA DE ESPERA
 

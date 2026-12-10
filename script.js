@@ -233,64 +233,24 @@ function loadCharacters() {
 // AUTENTICAÇÃO DO ALUNO
 // ==========================================
 
-async function ensureStudentSession(
-    criarVisitante = true
-) {
+async function ensureStudentSession() {
 
-    let {
-        data: { session },
-        error
-    } = await dbRace.auth.getSession();
+    const { data, error } = await dbRace.auth.getUser();
 
-    if (error) throw error;
+    if (
+        error ||
+        !data?.user ||
+        data.user.is_anonymous ||
+        data.user.app_metadata?.tipo_conta !== "aluno"
+    ) {
 
-    const nameInput = $("playerName");
+        window.location.replace("login.html");
 
-    if (!session && !criarVisitante) {
-
-        nameInput.readOnly = false;
-
-        return null;
-
-    }
-
-    if (!session) {
-
-        const result =
-            await dbRace.auth.signInAnonymously();
-
-        if (result.error) throw result.error;
-
-        session = result.data.session;
-
-    }
-
-    const { data, error: erroUsuario } =
-        await dbRace.auth.getUser();
-
-    if (erroUsuario || !data?.user) {
-
-        throw new Error(
-            "Não foi possível identificar o jogador."
-        );
+        throw new Error("Faça login para continuar.");
 
     }
 
     const usuario = data.user;
-
-    // JOGADOR VISITANTE
-
-    if (usuario.is_anonymous) {
-
-        nameInput.readOnly = false;
-
-        nameInput.placeholder = "Digite seu nome";
-
-        return session;
-
-    }
-
-    // ALUNO CADASTRADO
 
     const { data: aluno, error: erroAluno } =
         await dbRace
@@ -303,34 +263,39 @@ async function ensureStudentSession(
 
     if (
         !aluno ||
-        !aluno.ativo ||
+        aluno.ativo !== true ||
         aluno.status !== "aprovado"
     ) {
 
-        throw new Error(
-            "Entre com uma conta de aluno aprovada."
-        );
+        await dbRace.auth.signOut({
+            scope: "local"
+        });
+
+        window.location.replace("login.html");
+
+        throw new Error("Conta não autorizada.");
 
     }
 
-    // PREENCHER NOME AUTOMATICAMENTE
+    const nomeAutenticado = $("nomeAlunoAutenticado");
 
-    playerName = aluno.nome.trim().slice(0, 20);
+if (nomeAutenticado) {
+    nomeAutenticado.textContent = aluno.nome;
+}
 
-    nameInput.value = playerName;
+const nameInput = $("playerName");
 
-    nameInput.readOnly = true;
-
-    nameInput.style.backgroundColor = "#dcfce7";
-
-    nameInput.style.color = "#166534";
+nameInput.readOnly = false;
+nameInput.placeholder = "Ex: Ninja do Teclado";
+nameInput.style.backgroundColor = "";
+nameInput.style.color = "";
 
     showMessage(
         "setupMessage",
         "🎓 Aluno identificado! Seu desempenho será registrado."
     );
 
-    return session;
+    return aluno;
 
 }
 
@@ -376,17 +341,27 @@ async function startGame() {
 
         await ensureStudentSession();
 
-        playerName = nameInput.value.trim().slice(0, 20);
+       playerName = nameInput.value.trim().replace(/\s+/g, " ");
 
-        if (!playerName) {
+if (playerName.length < 3 || playerName.length > 20) {
 
-            nameInput.focus();
+    nameInput.focus();
 
-            throw new Error(
-                "Digite seu nome para participar!"
-            );
+    throw new Error(
+        "Escolha um codinome de 3 a 20 caracteres!"
+    );
 
-        }
+}
+
+if (!/^[\p{L}\p{N} _-]+$/u.test(playerName)) {
+
+    nameInput.focus();
+
+    throw new Error(
+        "Use apenas letras, números, espaços, hífen ou underline."
+    );
+
+}
 
         const animal = animals[selectedAnimalIndex];
 
@@ -2492,7 +2467,7 @@ async function identificarAlunoAutomaticamente() {
 
     try {
 
-        await ensureStudentSession(false);
+        await ensureStudentSession();
 
     } catch (error) {
 

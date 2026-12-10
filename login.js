@@ -377,7 +377,7 @@ loginForm.addEventListener("submit", async event => {
 
         setTimeout(() => {
 
-            window.location.replace("aluno.html");
+            window.location.replace("index.html");
 
         }, 1000);
 
